@@ -8,15 +8,15 @@ description: Attach ChatEngine to a plain Node.js HTTP server.
 The fastest way to get a ravex server running.
 
 ```ts
-import { createServer } from 'http';
-import { ChatEngine } from '@ravex/server';
+import { createServer } from "http";
+import { ChatEngine } from "@ravex/server";
 
 const httpServer = createServer();
 
 const engine = new ChatEngine(httpServer, {
   // CORS for Socket.IO
   socket: {
-    cors: { origin: '*' },
+    cors: { origin: "*" },
   },
   // Optional: customize messaging behavior
   message: {
@@ -32,7 +32,7 @@ const engine = new ChatEngine(httpServer, {
 });
 
 httpServer.listen(3000, () => {
-  console.log('Ravex chat server running on port 3000');
+  console.log("Ravex chat server running on port 3000");
 });
 ```
 

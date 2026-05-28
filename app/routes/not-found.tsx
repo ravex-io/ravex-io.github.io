@@ -1,12 +1,14 @@
-import type { Route } from './+types/not-found';
-import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { Link } from 'react-router';
-import { baseOptions } from '@/lib/layout.shared';
-import { Button } from '@/components/ui/button';
-import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
+import { HomeLayout } from "fumadocs-ui/layouts/home";
+import { Link } from "react-router";
+
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
+import { Button } from "@/components/ui/button";
+import { baseOptions } from "@/lib/layout.shared";
+
+import type { Route } from "./+types/not-found";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: 'Not Found' }, { name: 'robots', content: 'noindex' }];
+  return [{ title: "Not Found" }, { name: "robots", content: "noindex" }];
 }
 
 export default function NotFound() {

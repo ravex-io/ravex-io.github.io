@@ -10,9 +10,9 @@ description: Use ChatEngine with Express, Fastify, NestJS, Hono, Koa, and more.
 ## Express
 
 ```ts
-import express from 'express';
-import { createServer } from 'http';
-import { ChatEngine } from '@ravex/server';
+import express from "express";
+import { createServer } from "http";
+import { ChatEngine } from "@ravex/server";
 
 const app = express();
 const httpServer = createServer(app);
@@ -20,31 +20,31 @@ const httpServer = createServer(app);
 const engine = new ChatEngine(httpServer);
 
 httpServer.listen(3000, () => {
-  console.log('Express + Ravex running on port 3000');
+  console.log("Express + Ravex running on port 3000");
 });
 ```
 
 ## Fastify
 
 ```ts
-import Fastify from 'fastify';
-import { ChatEngine } from '@ravex/server';
+import Fastify from "fastify";
+import { ChatEngine } from "@ravex/server";
 
 const fastify = Fastify();
 
 const engine = new ChatEngine(fastify.server);
 
 fastify.listen({ port: 3000 }, () => {
-  console.log('Fastify + Ravex running on port 3000');
+  console.log("Fastify + Ravex running on port 3000");
 });
 ```
 
 ## NestJS
 
 ```ts
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ChatEngine } from '@ravex/server';
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
+import { ChatEngine } from "@ravex/server";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -53,7 +53,7 @@ async function bootstrap() {
   const engine = new ChatEngine(httpServer);
 
   await app.listen(3000);
-  console.log('NestJS + Ravex running on port 3000');
+  console.log("NestJS + Ravex running on port 3000");
 }
 bootstrap();
 ```
@@ -61,10 +61,10 @@ bootstrap();
 ## Hono (Node.js)
 
 ```ts
-import { serve } from '@hono/node-server';
-import { Hono } from 'hono';
-import { ChatEngine } from '@ravex/server';
-import type { Server } from 'http';
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { ChatEngine } from "@ravex/server";
+import type { Server } from "http";
 
 const app = new Hono();
 
@@ -78,9 +78,9 @@ const engine = new ChatEngine(server as Server);
 ## Koa
 
 ```ts
-import Koa from 'koa';
-import { createServer } from 'http';
-import { ChatEngine } from '@ravex/server';
+import Koa from "koa";
+import { createServer } from "http";
+import { ChatEngine } from "@ravex/server";
 
 const app = new Koa();
 const httpServer = createServer(app.callback());
@@ -88,7 +88,7 @@ const httpServer = createServer(app.callback());
 const engine = new ChatEngine(httpServer);
 
 httpServer.listen(3000, () => {
-  console.log('Koa + Ravex running on port 3000');
+  console.log("Koa + Ravex running on port 3000");
 });
 ```
 

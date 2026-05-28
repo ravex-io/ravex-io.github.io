@@ -1,8 +1,4 @@
 {
   "title": "Guides",
-  "pages": [
-    "core-concepts",
-    "authentication",
-    "persistence"
-  ]
+  "pages": ["core-concepts", "authentication", "persistence"]
 }

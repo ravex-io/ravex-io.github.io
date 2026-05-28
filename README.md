@@ -67,12 +67,12 @@ content/docs/
 Key constants are in [`src/lib/shared.ts`](src/lib/shared.ts):
 
 ```ts
-export const appName = 'ravex';
-export const docsRoute = '/docs';
+export const appName = "ravex";
+export const docsRoute = "/docs";
 export const gitConfig = {
-  user: 'ravex-io',
-  repo: 'ravex',
-  branch: 'main',
+  user: "ravex-io",
+  repo: "ravex",
+  branch: "main",
 };
 ```
 

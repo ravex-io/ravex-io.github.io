@@ -1,8 +1,8 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
+import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
+import * as React from "react";
 
-import { cn } from "@/lib/cn"
+import { cn } from "@/lib/cn";
 
 // Use Fumadocs design tokens instead of default shadcn classes
 const buttonVariants = cva(
@@ -12,8 +12,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-fd-primary text-fd-primary-foreground hover:bg-fd-primary/80",
         primary: "bg-fd-primary text-fd-primary-foreground hover:bg-fd-primary/80",
-        outline:
-          "border border-fd-border hover:bg-fd-accent hover:text-fd-accent-foreground",
+        outline: "border border-fd-border hover:bg-fd-accent hover:text-fd-accent-foreground",
         secondary:
           "bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground",
         ghost: "hover:bg-fd-accent hover:text-fd-accent-foreground",
@@ -34,8 +33,8 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
-)
+  },
+);
 
 function Button({
   className,
@@ -45,9 +44,9 @@ function Button({
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
+    asChild?: boolean;
   }) {
-  const Comp = asChild ? Slot.Root : "button"
+  const Comp = asChild ? Slot.Root : "button";
 
   return (
     <Comp
@@ -57,7 +56,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

@@ -7,10 +7,10 @@ description: All options available when creating a ChatClient.
 
 ```ts
 const client = new ChatClient({
-  url: 'http://localhost:3000',
-  namespace: '/',
+  url: "http://localhost:3000",
+  namespace: "/",
   auth: { user: currentUser },
-  transports: ['websocket', 'polling'],
+  transports: ["websocket", "polling"],
   withCredentials: true,
   autoConnect: true,
 });

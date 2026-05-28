@@ -36,47 +36,47 @@ Here's the smallest possible end-to-end setup.
 ### 1. Server
 
 ```ts
-import { createServer } from 'http';
-import { ChatEngine } from '@ravex/server';
+import { createServer } from "http";
+import { ChatEngine } from "@ravex/server";
 
 const httpServer = createServer();
 
 const engine = new ChatEngine(httpServer, {
   socket: {
-    cors: { origin: '*' },
+    cors: { origin: "*" },
   },
 });
 
 httpServer.listen(3000, () => {
-  console.log('Ravex server running on http://localhost:3000');
+  console.log("Ravex server running on http://localhost:3000");
 });
 ```
 
 ### 2. Client
 
 ```ts
-import { ChatClient } from '@ravex/client';
-import type { User } from '@ravex/client';
+import { ChatClient } from "@ravex/client";
+import type { User } from "@ravex/client";
 
 const user: User = {
-  id: 'user-123',
-  username: 'alice',
-  status: 'online',
+  id: "user-123",
+  username: "alice",
+  status: "online",
   socketIds: [],
 };
 
 const client = new ChatClient({
-  url: 'http://localhost:3000',
+  url: "http://localhost:3000",
   auth: { user },
 });
 
 client.onMessage((message) => {
-  console.log('New message:', message);
+  console.log("New message:", message);
 });
 
 await client.sendMessage({
-  roomId: 'general',
-  content: 'Hello from ravex!',
+  roomId: "general",
+  content: "Hello from ravex!",
 });
 ```
 

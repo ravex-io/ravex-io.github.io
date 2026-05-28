@@ -17,7 +17,7 @@ interface User {
   username: string;
   displayName?: string;
   avatar?: string;
-  status: 'online' | 'offline' | 'away' | 'busy';
+  status: "online" | "offline" | "away" | "busy";
   socketIds: string[];
   connectedAt?: Date;
   lastSeen?: Date;
@@ -33,7 +33,7 @@ A chat room or conversation.
 interface Room {
   id: string;
   name: string;
-  type: 'personal' | 'group';
+  type: "personal" | "group";
   members: string[]; // user IDs
   admins: string[];
   createdBy: string;
@@ -55,12 +55,12 @@ interface Message {
   senderId: string;
   senderName: string;
   content: string;
-  type: 'text' | 'image' | 'file' | 'audio' | 'video' | 'system';
-  chatType: 'personal' | 'group';
+  type: "text" | "image" | "file" | "audio" | "video" | "system";
+  chatType: "personal" | "group";
   replyTo?: string;
   attachments?: Attachment[];
   reactions?: Record<string, string[]>; // emoji -> user IDs
-  deliveryStatus: 'sent' | 'delivered' | 'read';
+  deliveryStatus: "sent" | "delivered" | "read";
   editedAt?: Date;
   deletedAt?: Date;
   metadata?: Record<string, unknown>;

@@ -29,13 +29,13 @@ Pass your authentication token (JWT, session token, API key, etc.) through the `
 
 ```ts
 const client = new ChatClient({
-  url: 'http://localhost:3000',
+  url: "http://localhost:3000",
   auth: {
-    token: 'your-jwt-or-session-token-here',
+    token: "your-jwt-or-session-token-here",
     // You can still send a user object if you want
     user: {
-      id: 'user-123',
-      username: 'alice',
+      id: "user-123",
+      username: "alice",
     },
   },
 });
@@ -51,14 +51,14 @@ Example of adding custom authentication:
 const engine = new ChatEngine(httpServer);
 
 // Access the underlying Socket.IO namespace
-const ns = engine.io.of('/');
+const ns = engine.io.of("/");
 
 // Add your auth middleware (runs before Ravex's internal check)
 ns.use((socket, next) => {
   const token = socket.handshake.auth.token;
 
   if (!token) {
-    return next(new Error('No auth token provided'));
+    return next(new Error("No auth token provided"));
   }
 
   // Verify your token here (JWT, session, etc.)
@@ -68,7 +68,7 @@ ns.use((socket, next) => {
     (socket as any).authData = decoded;
     next();
   } catch (err) {
-    next(new Error('Invalid token'));
+    next(new Error("Invalid token"));
   }
 });
 ```

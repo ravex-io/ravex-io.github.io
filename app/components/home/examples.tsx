@@ -1,7 +1,9 @@
-import { Tabs, Tab } from "fumadocs-ui/components/tabs";
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
-import { Button } from "../ui/button";
+import { Tabs, Tab } from "fumadocs-ui/components/tabs";
+
 import { gitConfig } from "@/lib/shared";
+
+import { Button } from "../ui/button";
 
 const INSTALL_COMMANDS = {
   pnpm: "pnpm add",
@@ -132,7 +134,7 @@ const Examples = () => {
         </Button>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default Examples;
