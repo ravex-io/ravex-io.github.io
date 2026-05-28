@@ -1,0 +1,28 @@
+{
+  "title": "Ravex",
+  "description": "Type-safe real-time chat for any Node.js server",
+  "pages": [
+    "index",
+    "getting-started",
+    "---Guides---",
+    "guides/core-concepts",
+    "guides/authentication",
+    "guides/persistence",
+    "---Server SDK---",
+    "server/index",
+    "server/installation",
+    "server/quick-start",
+    "server/framework-integrations",
+    "server/configuration",
+    "server/api-reference",
+    "---Client SDK---",
+    "client/index",
+    "client/installation",
+    "client/quick-start",
+    "client/configuration",
+    "client/messaging",
+    "client/rooms",
+    "client/presence-typing",
+    "client/event-listeners"
+  ]
+}

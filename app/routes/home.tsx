@@ -1,30 +1,77 @@
 import type { Route } from './+types/home';
-import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { Link } from 'react-router';
-import { baseOptions } from '@/lib/layout.shared';
+import { siteUrl } from '@/lib/shared';
+import { useState } from "react";
+import { Marquee } from "@/components/ui/marquee";
+import Examples from "@/components/home/examples";
+import ModelViewer from "@/components/home/model-viewer";
 
 export function meta({}: Route.MetaArgs) {
+  const description = 'Plug n Play chat system for any Node.js server';
   return [
-    { title: 'New React Router App' },
-    { name: 'description', content: 'Welcome to React Router!' },
+    { title: 'ravex' },
+    { name: 'description', content: description },
+    { property: 'og:title', content: 'ravex' },
+    { property: 'og:description', content: description },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:url', content: siteUrl },
+    { name: 'twitter:title', content: 'ravex' },
+    { name: 'twitter:description', content: description },
   ];
 }
 
-export default function Home() {
+export default function HomePage() {
+  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setMouse({ x, y });
+  };
+
+  const handleMouseLeave = () => setMouse({ x: 0, y: 0 });
+
   return (
-    <HomeLayout {...baseOptions()}>
-      <div className="p-4 flex flex-col items-center justify-center text-center flex-1">
-        <h1 className="text-xl font-bold mb-2">Fumadocs on React Router.</h1>
-        <p className="text-fd-muted-foreground mb-4">
-          The truly flexible docs framework on React.js.
-        </p>
-        <Link
-          className="text-sm bg-fd-primary text-fd-primary-foreground rounded-full font-medium px-4 py-2.5"
-          to="/docs"
-        >
-          Open Docs
-        </Link>
+    <div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="py-10 px-5"
+    >
+      <div className="container mx-auto">
+        <div className="text-center text-3xl">
+          Chat system for any Node.js server
+        </div>
+        <div className="text-center mb-10 text-fd-foreground/80">
+          <em>
+            Type-safe, plug-and-play — presence, typing indicators, and
+            reactions included
+          </em>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-4">
+          <div className="w-full h-full">
+            <ModelViewer key="Hello" mouse={mouse} />
+          </div>
+          <Examples />
+        </div>
       </div>
-    </HomeLayout>
+        <Marquee pauseOnHover className="[--duration:30s] my-16">
+        {[
+          "Type-Safe", "◆",
+          "Built on SocketIO", "◆",
+          "Minimal Setup", "◆",
+          "Works on Any Framework", "◆",
+          "Frontend Client Package", "◆",
+          "Presence Tracking", "◆",
+          "Typing Indicator", "◆",
+          "Direct Messaging", "◆",
+          "Message Reactions", "◆",
+          "Rate Limiting", "◆",
+          "Message Replies", "◆",
+          "Group Chat", "◆",
+        ].map((f, i) => (
+          <div key={i} className="text-2xl not-odd:text-fd-foreground/50">{f}</div>
+        ))}
+      </Marquee>
+    </div>
   );
 }

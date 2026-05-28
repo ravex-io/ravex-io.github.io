@@ -41,8 +41,11 @@ const clientLoader = browserCollections.docs.createClientLoader({
   ) {
     return (
       <DocsPage toc={toc}>
-        <title>{frontmatter.title}</title>
+        <title>{frontmatter.title} | Ravex</title>
         <meta name="description" content={frontmatter.description} />
+        <meta property="og:title" content={`${frontmatter.title} | Ravex`} />
+        <meta property="og:description" content={frontmatter.description} />
+        <meta property="og:type" content="article" />
         <DocsTitle>{frontmatter.title}</DocsTitle>
         <DocsDescription>{frontmatter.description}</DocsDescription>
         <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">

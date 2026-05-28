@@ -6,6 +6,7 @@ export default [
   route('api/search', 'routes/search.ts'),
 
   // LLM integration:
+  route('sitemap.xml', 'routes/sitemap.ts'),
   route('llms.txt', 'llms/index.ts'),
   route('llms-full.txt', 'llms/full.ts'),
   route('llms.mdx/docs/*', 'llms/mdx.ts'),

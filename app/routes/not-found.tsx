@@ -2,23 +2,29 @@ import type { Route } from './+types/not-found';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { Link } from 'react-router';
 import { baseOptions } from '@/lib/layout.shared';
+import { Button } from '@/components/ui/button';
+import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: 'Not Found' }];
+  return [{ title: 'Not Found' }, { name: 'robots', content: 'noindex' }];
 }
 
 export default function NotFound() {
   return (
     <HomeLayout {...baseOptions()}>
-      <div className="p-4 flex flex-col items-center justify-center text-center flex-1">
-        <h1 className="text-xl font-bold mb-2">Not Found</h1>
-        <p className="text-fd-muted-foreground mb-4">This page could not be found.</p>
-        <Link
-          className="text-sm bg-fd-primary text-fd-primary-foreground rounded-full font-medium px-4 py-2.5"
-          to="/docs"
-        >
-          Back to Docs
-        </Link>
+      <AnimatedGridPattern
+        opacity={0.5}
+        className="mask-[radial-gradient(500px_circle_at_center,white,transparent)]"
+      />
+      <div className="min-h-[90dvh] flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-9xl">404</div>
+          <div className="text-2xl">This page doesn't exist</div>
+
+          <Button className="mt-8" asChild>
+            <Link to="/docs">Explore Docs</Link>
+          </Button>
+        </div>
       </div>
     </HomeLayout>
   );

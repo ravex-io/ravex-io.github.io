@@ -1,32 +1,51 @@
 ---
-title: Hello World
-description: |
-  Your first `document`
-  You'll love it!
+title: Introduction
+description: ravex is a production-ready, fully-typed real-time chat system for Node.js. Built on Socket.IO with first-class TypeScript support.
 ---
 
-Hey there! Fumadocs is the docs framework that also works on React Router!
+# ravex
 
-## Heading
+**Type-safe real-time chat for any Node.js server.**
 
-Hello World
+ravex gives you everything you need to build modern chat experiences — presence, typing indicators, reactions, read receipts, and robust moderation — with excellent developer experience and zero lock-in.
+
+## The Three Packages
+
+ravex is split into three packages that work together:
+
+- **`@ravex/server`** — The core chat engine. Attach it to any Node.js HTTP server (Express, Fastify, NestJS, Hono, Koa, or plain `http`).
+- **`@ravex/client`** — The frontend SDK. A clean, promise-based wrapper around `socket.io-client` with full TypeScript inference.
+
+## Why ravex?
+
+- **Framework agnostic** — Works with any Node.js server
+- **End-to-end TypeScript** — Every event, payload, and method is fully typed
+- **Batteries included** — Presence, typing, reactions, read receipts, rate limiting
+- **Extensible** — Pluggable persistence adapters for PostgreSQL, MongoDB, Redis, etc.
+- **Battle-tested patterns** — Built on top of the proven Socket.IO ecosystem
+
+## Quick Links
 
 <Cards>
-  <Card title="Learn more about React Router" href="https://reactrouter.com" />
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev" />
+  <Card
+    title="Get Started"
+    description="Installation and a minimal end-to-end example"
+    href="/docs/getting-started"
+  />
+  <Card
+    title="Server SDK"
+    description="ChatEngine, configuration, and framework integrations"
+    href="/docs/server"
+  />
+  <Card
+    title="Client SDK"
+    description="Promise-based API and real-time event listeners"
+    href="/docs/client"
+  />
 </Cards>
 
-```ts
-console.log('I love React!');
-```
+## Next Steps
 
-### Heading
-
-#### Heading
-
-| Head                            | Description                         |
-| ------------------------------- | ----------------------------------- |
-| `hello`                         | Hello World                         |
-| very **important**              | Hey                                 |
-| _Surprisingly_                  | Fumadocs                            |
-| very long text that looks weird | hello world hello world hello world |
+- [Getting Started](/docs/getting-started) — Install and run your first chat server + client in minutes.
+- [Server Documentation](/docs/server) — Deep dive into the backend engine.
+- [Client Documentation](/docs/client) — Everything you need on the frontend.

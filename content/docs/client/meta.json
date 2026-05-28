@@ -1,0 +1,13 @@
+{
+  "title": "Client SDK",
+  "pages": [
+    "index",
+    "installation",
+    "quick-start",
+    "configuration",
+    "messaging",
+    "rooms",
+    "presence-typing",
+    "event-listeners"
+  ]
+}

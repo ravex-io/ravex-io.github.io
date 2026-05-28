@@ -1,0 +1,24 @@
+---
+title: Configuration & Initialization
+description: All options available when creating a ChatClient.
+---
+
+# Configuration & Initialization
+
+```ts
+const client = new ChatClient({
+  url: 'http://localhost:3000',
+  namespace: '/',
+  auth: { user: currentUser },
+  transports: ['websocket', 'polling'],
+  withCredentials: true,
+  autoConnect: true,
+});
+```
+
+## Key Options
+
+- `url` — Base URL of your ravex server
+- `auth` — **Required**. Must contain at least `auth.user` with an `id`. Ravex uses this to populate `socket.data.user`. Real authentication is your responsibility — see the [Authentication guide](/docs/guides/authentication).
+
+See the full options in the [Client Quick Start](/docs/client/quick-start) and source types.
