@@ -9,7 +9,7 @@ description: All options available when creating a ChatClient.
 const client = new ChatClient({
   url: "http://localhost:3000",
   namespace: "/",
-  auth: { user: currentUser },
+  auth: async () => ({ token: await getToken() }),
   transports: ["websocket", "polling"],
   withCredentials: true,
   autoConnect: true,
@@ -19,6 +19,6 @@ const client = new ChatClient({
 ## Key Options
 
 - `url` — Base URL of your ravex server
-- `auth` — **Required**. Must contain at least `auth.user` with an `id`. Ravex uses this to populate `socket.data.user`. Real authentication is your responsibility — see the [Authentication guide](/docs/guides/authentication).
+- `auth` — The credential sent when connecting, usually `{ token }`. The server reads it in its `authenticate` option. Pass a function, as above, to fetch a fresh token on every connection, including reconnects. See the [Authentication guide](/docs/guides/authentication).
 
 See the full options in the [Client Quick Start](/docs/client/quick-start) and source types.

@@ -7,7 +7,10 @@ description: All options you can pass when creating a ChatEngine.
 
 `new ChatEngine(server, options?)`
 
-All top-level options are optional.
+## Authentication
+
+- `authenticate` — `(handshake) => user | null` (may be async). Verifies who is connecting and returns their user (`{ id, username?, displayName?, avatar?, status?, metadata? }`). Return `null` or throw to reject the connection. **Without it, every connection is rejected.** See [Authentication](/docs/guides/authentication).
+- `insecureTrustClientUser` — Development only. Trusts the `auth.user` object sent by the client, so anyone can connect as any user. Ignored when `authenticate` is set. Default: `false`.
 
 ## Main Option Groups
 

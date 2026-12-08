@@ -1,89 +1,82 @@
 ---
 title: Authentication
-description: Ravex does not handle authentication. Learn what is required and how to implement your own.
+description: Verify who is connecting with the authenticate option, using your app's existing login.
 ---
 
 # Authentication
 
-**Ravex does not handle authentication.**
+The server decides who a connecting user is. Ravex doesn't run its own login: you pass an `authenticate` function that checks a credential your app already issues (a session token, a JWT, a cookie) and returns the user.
 
-The library only has one hard requirement:
+<Callout type="warn">
+  **Without `authenticate`, every connection is rejected.** Since 0.2.0 the server no longer trusts
+  the `auth.user` object a client sends, because that let anyone connect as any user.
+</Callout>
 
-> Every connecting client **must** send an `auth.user` object containing at least an `id`.
+## Server Side
 
-If this requirement is not met, the connection is rejected with the error:
-
-```
-Authentication failed: Missing or invalid user in auth payload
-```
-
-Beyond this minimal shape check, **Ravex performs no authentication or authorization**. It blindly trusts whatever `user` object the client sends.
-
-## How to Authenticate Users
-
-You are fully responsible for authenticating users. The recommended way is to use Socket.IO's native `auth` mechanism.
-
-### Client Side
-
-Pass your authentication token (JWT, session token, API key, etc.) through the `auth` option:
+`authenticate` receives the Socket.IO handshake. Read the credential from `handshake.auth` (sent by the client) or `handshake.headers` (for cookies), and return the user:
 
 ```ts
-const client = new ChatClient({
-  url: "http://localhost:3000",
-  auth: {
-    token: "your-jwt-or-session-token-here",
-    // You can still send a user object if you want
-    user: {
-      id: "user-123",
-      username: "alice",
-    },
+import { ChatEngine } from "@ravex/server";
+
+const engine = new ChatEngine(httpServer, {
+  authenticate: async (handshake) => {
+    const session = await sessions.findByToken(handshake.auth.token); // your own lookup or JWT check
+    if (!session) return null; // rejects the connection
+    return { id: session.userId, username: session.username };
   },
 });
 ```
 
-### Server Side
+The returned user can have `id` (required, a non-empty string), `username`, `displayName`, `avatar`, `status` and `metadata`.
 
-You can add your own Socket.IO middleware to verify the token **before** or alongside Ravex.
+- Returning `null` or `undefined`, returning a user without a string `id`, or throwing rejects the connection. The client gets a `connect_error` with the message `"Authentication failed"`. The real error is only logged on the server.
+- Any `auth.user` object sent by the client is ignored.
+- Connections that Socket.IO restores after a brief disconnect are authenticated again too. Missed messages are only replayed once `authenticate` succeeds, and only for rooms the user is still a member of.
 
-Example of adding custom authentication:
+If you used `npx @ravex/init`, write this check in `ravex/authenticate.mjs`. See [Add to an Existing App](/docs/add-to-existing-app#verify-your-users).
+
+## Client Side
+
+Send the credential in the `auth` option:
 
 ```ts
-const engine = new ChatEngine(httpServer);
+import { ChatClient } from "@ravex/client";
 
-// Access the underlying Socket.IO namespace
-const ns = engine.io.of("/");
-
-// Add your auth middleware (runs before Ravex's internal check)
-ns.use((socket, next) => {
-  const token = socket.handshake.auth.token;
-
-  if (!token) {
-    return next(new Error("No auth token provided"));
-  }
-
-  // Verify your token here (JWT, session, etc.)
-  try {
-    const decoded = verifyToken(token); // your verification logic
-    // You can attach extra data to the socket if needed
-    (socket as any).authData = decoded;
-    next();
-  } catch (err) {
-    next(new Error("Invalid token"));
-  }
+const client = new ChatClient({
+  url: "http://localhost:3000",
+  auth: { token: sessionToken },
 });
 ```
 
-Ravex's internal middleware will then run and only check for the presence of `auth.user`.
+If tokens expire, pass a function instead. It's called on every connection, including reconnects, so the server always gets a fresh token:
 
-## Important Notes
+```ts
+const client = new ChatClient({
+  url: "http://localhost:3000",
+  auth: async () => ({ token: await getToken() }),
+});
+```
 
-- Ravex **does not** validate tokens, sessions, or permissions.
-- The `user` object sent by the client is **not verified** by Ravex.
-- You can completely ignore the `user` object and implement authentication however you want using Socket.IO's `auth` field.
-- If you need more control, you can add your own middlewares on the namespace.
+## Local Development
+
+For a quick prototype without a login system, you can let clients say who they are. Turn this on only when you explicitly run in development:
+
+```ts
+const engine = new ChatEngine(httpServer, {
+  insecureTrustClientUser: process.env.NODE_ENV === "development",
+});
+
+const client = new ChatClient({
+  url: "http://localhost:3000",
+  auth: { user: { id: "1", username: "alice" } },
+});
+```
+
+This lets anyone connect as any user, so never enable it in production. The server logs a warning at startup while it is on, and it is ignored when `authenticate` is set.
 
 ## Best Practices
 
-- Always verify identity on the server using your own auth system (JWT, sessions, OAuth, etc.).
-- Only put trusted data into `auth.user` after you've verified the client.
-- Use the `auth` field to pass tokens rather than sending sensitive data in the `user` object.
+- Reuse your app's existing session or token check rather than building a separate one for chat.
+- Send a token, not user details. Look the user up on the server.
+- Never let clients choose who they are in production.
