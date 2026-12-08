@@ -7,19 +7,12 @@ description: Connect a client and exchange messages.
 
 ```ts
 import { ChatClient } from "@ravex/client";
-import type { User } from "@ravex/client";
 
-const currentUser: User = {
-  id: "user-123",
-  username: "johndoe",
-  status: "online",
-  socketIds: [],
-};
-
-// 1. Initialize
+// 1. Initialize with the token from your app's login flow.
+// The server verifies it in its `authenticate` option.
 const client = new ChatClient({
   url: "http://localhost:3000",
-  auth: { user: currentUser },
+  auth: { token: sessionToken },
 });
 
 // 2. Listen for messages

@@ -1,0 +1,134 @@
+---
+title: Add to an Existing App
+description: Use npx @ravex/init to install Ravex, generate setup files and a demo, and connect Ravex to your HTTP server.
+---
+
+# Add to an Existing App
+
+`@ravex/init` adds Ravex to a Node.js app you already have. Run it from the app directory, the one with your `package.json`. It needs Node.js 20 or newer.
+
+```bash
+npx @ravex/init
+node ravex/demo.mjs
+```
+
+The first command:
+
+- installs `@ravex/server` and `@ravex/client` with the package manager your app uses;
+- writes setup files under `ravex/` (`server.mjs`, `client.mjs`, `authenticate.mjs`, a demo, and TypeScript declarations);
+- finds where your app starts its HTTP server and shows the change that connects Ravex there.
+
+The demo starts a temporary server on your machine and prints `Bob received: Hello Bob!` when a message makes the full trip between two users.
+
+If your backend and frontend are separate packages, run `npx @ravex/init --server-only` in the backend and `npx @ravex/init --client-only` in the frontend. The demo is only added when both SDKs are set up together.
+
+The initializer never overwrites a file under `ravex/` that you have changed, and keeps any Ravex versions your `package.json` already lists. Rerunning it is safe.
+
+## Connect Ravex to your server
+
+The initializer looks for the file that starts your HTTP server. It reads the `dev`, `start` and `main` entries in `package.json`, maps compiled output such as `dist/index.js` back to its source, and follows the local files they import. It recognizes:
+
+| Framework                          | Ravex attaches to                                     |
+| ---------------------------------- | ----------------------------------------------------- |
+| Express, Koa                       | the return value of `app.listen(...)`                 |
+| Fastify                            | `app.server`, before `await app.listen(...)`          |
+| Hono on Node (`@hono/node-server`) | the return value of `serve(...)`                      |
+| NestJS                             | `app.getHttpServer()`, before `await app.listen(...)` |
+| `node:http`                        | the server from `createServer(...)`                   |
+
+By default it only prints the change. To make it for you, run:
+
+```bash
+npx @ravex/init --apply
+```
+
+It adds two imports and one `attachRavex` call, and leaves the rest of the file as it was. For an Express app, the result looks like this:
+
+```js
+import express from "express";
+import { attachRavex } from "./ravex/server.mjs";
+import { authenticate } from "./ravex/authenticate.mjs";
+
+const app = express();
+
+const server = app.listen(3000);
+attachRavex(server, { authenticate });
+```
+
+It keeps your quotes, semicolons, indentation and module style (ESM `import` or CommonJS `require`).
+
+If it can't find your server, point it at the file:
+
+```bash
+npx @ravex/init --apply --entry src/server.ts
+```
+
+<Callout type="info">
+  `--apply` only edits code it can change safely: one clearly identified server, in a JavaScript or
+  TypeScript file inside your app (not JSX, build output or `node_modules`), and an edit that still
+  parses. Otherwise it explains why and stops before installing anything. You can then connect Ravex
+  by hand.
+</Callout>
+
+### Connect by hand
+
+Call `attachRavex` with your Node HTTP server, using the table above to find it:
+
+```js
+import { attachRavex } from "./ravex/server.mjs";
+import { authenticate } from "./ravex/authenticate.mjs";
+
+attachRavex(httpServer, { authenticate });
+```
+
+### Serverless platforms and Socket.IO apps
+
+Next.js, Bun, Deno, Cloudflare Workers and other serverless platforms have no long-lived Node server to attach to. On those, run Ravex as its own process on a separate port:
+
+```js
+attachRavex(3001, { authenticate });
+```
+
+Do the same if your app already uses Socket.IO, so the two don't share the `/socket.io/` path.
+
+## Verify your users
+
+Open `ravex/authenticate.mjs`. It rejects every connection until you change it. Check the token from `handshake.auth.token` with your app's existing session or token check. Return a user with a string `id` when it is valid, or `null` to reject the connection:
+
+```js
+export const authenticate = async (handshake) => {
+  const session = await sessions.findByToken(handshake.auth.token); // your own lookup
+  if (!session) return null;
+  return { id: session.userId, username: session.username };
+};
+```
+
+Rerunning the initializer never overwrites this file. See the [Authentication guide](/docs/guides/authentication) for more.
+
+## Connect your frontend
+
+Pass the chat server URL and a function that returns the current user's login token. Ravex calls that function again when it reconnects.
+
+```js
+import { createRavexClient } from "./ravex/client.mjs";
+
+const chat = createRavexClient({ url: chatServerUrl, getToken });
+```
+
+If the frontend runs on a different origin from the chat server, allow that origin in the server's CORS settings.
+
+## Options
+
+| Option           | What it does                                                                 |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `--apply`        | Edits your server file to attach Ravex, instead of only printing the change. |
+| `--entry <file>` | Uses this file as the server entry instead of detecting it.                  |
+| `--server-only`  | Sets up only `@ravex/server`.                                                |
+| `--client-only`  | Sets up only `@ravex/client`.                                                |
+| `--help`         | Shows all options.                                                           |
+
+## Next Steps
+
+- [Authentication](/docs/guides/authentication) — Verify who is connecting
+- [Server Configuration](/docs/server/configuration) — Options you can pass to `attachRavex`
+- [Client Messaging](/docs/client/messaging) — Send and receive messages

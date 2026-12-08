@@ -20,7 +20,7 @@ const SERVER_EXAMPLES = {
   const app = express()
   const httpServer = createServer(app)
 
-  const engine = new ChatEngine(httpServer)
+  const engine = new ChatEngine(httpServer, { authenticate })
 
   httpServer.listen(3000, () => {
     console.log('Express + Ravex running on port 3000')
@@ -33,7 +33,7 @@ const SERVER_EXAMPLES = {
   const app = new Koa()
   const httpServer = createServer(app.callback())
 
-  const engine = new ChatEngine(httpServer)
+  const engine = new ChatEngine(httpServer, { authenticate })
 
   httpServer.listen(3000, () => {
     console.log('Koa + Ravex running on port 3000')
@@ -45,7 +45,7 @@ const SERVER_EXAMPLES = {
   const httpServer = createServer()
 
   // 2. Initialize the ChatEngine
-  const engine = new ChatEngine(httpServer)
+  const engine = new ChatEngine(httpServer, { authenticate })
 
   // 3. Listen on a port
   httpServer.listen(3000, () => {
@@ -67,7 +67,7 @@ const SERVER_EXAMPLES = {
   })
 
   // Pass the returned server instance to ChatEngine
-  const engine = new ChatEngine(server as Server)`,
+  const engine = new ChatEngine(server as Server, { authenticate })`,
   Fastify: `
   import Fastify from 'fastify'
   import { ChatEngine } from '@ravex/server'
@@ -75,7 +75,7 @@ const SERVER_EXAMPLES = {
   const fastify = Fastify()
 
   // Fastify exposes its underlying Node.js HTTP server natively
-  const engine = new ChatEngine(fastify.server)
+  const engine = new ChatEngine(fastify.server, { authenticate })
 
   fastify.listen({ port: 3000 }, () => {
     console.log('Fastify + Ravex running on port 3000')
@@ -91,7 +91,7 @@ const SERVER_EXAMPLES = {
     // Extract the underlying HTTP server from the Nest application
     const httpServer = app.getHttpServer()
 
-    const engine = new ChatEngine(httpServer)
+    const engine = new ChatEngine(httpServer, { authenticate })
 
     await app.listen(3000)
     console.log('NestJS + Ravex running on port 3000')

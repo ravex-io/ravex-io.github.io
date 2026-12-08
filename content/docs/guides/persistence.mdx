@@ -27,6 +27,7 @@ const myAdapter = {
 };
 
 const engine = new ChatEngine(httpServer, {
+  authenticate,
   persistence: myAdapter,
 });
 ```

@@ -9,12 +9,11 @@ description: ravex is a production-ready, fully-typed real-time chat system for 
 
 ravex gives you everything you need to build modern chat experiences — presence, typing indicators, reactions, read receipts, and robust moderation — with excellent developer experience and zero lock-in.
 
-## The Three Packages
-
-ravex is split into three packages that work together:
+## The Packages
 
 - **`@ravex/server`** — The core chat engine. Attach it to any Node.js HTTP server (Express, Fastify, NestJS, Hono, Koa, or plain `http`).
 - **`@ravex/client`** — The frontend SDK. A clean, promise-based wrapper around `socket.io-client` with full TypeScript inference.
+- **`@ravex/init`** — Adds Ravex to an existing app with `npx @ravex/init`: installs both SDKs, writes setup files and a demo, and connects Ravex to your HTTP server.
 
 ## Why ravex?
 
@@ -33,6 +32,11 @@ ravex is split into three packages that work together:
     href="/docs/getting-started"
   />
   <Card
+    title="Add to an Existing App"
+    description="One command to install Ravex and connect it to your server"
+    href="/docs/add-to-existing-app"
+  />
+  <Card
     title="Server SDK"
     description="ChatEngine, configuration, and framework integrations"
     href="/docs/server"
@@ -47,5 +51,6 @@ ravex is split into three packages that work together:
 ## Next Steps
 
 - [Getting Started](/docs/getting-started) — Install and run your first chat server + client in minutes.
+- [Add to an Existing App](/docs/add-to-existing-app) — Run `npx @ravex/init` in your app.
 - [Server Documentation](/docs/server) — Deep dive into the backend engine.
 - [Client Documentation](/docs/client) — Everything you need on the frontend.

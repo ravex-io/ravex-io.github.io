@@ -7,6 +7,13 @@ description: Use ChatEngine with Express, Fastify, NestJS, Hono, Koa, and more.
 
 `ChatEngine` works with any Node.js HTTP server. Here are examples for popular frameworks.
 
+Each example passes an `authenticate` function that verifies the connecting user. Without it, every connection is rejected. See [Authentication](/docs/guides/authentication).
+
+<Callout type="info">
+  In an existing Express, Koa, Fastify, Hono or NestJS app, `npx @ravex/init --apply` finds where
+  your server starts and adds this for you. See [Add to an Existing App](/docs/add-to-existing-app).
+</Callout>
+
 ## Express
 
 ```ts
@@ -17,7 +24,7 @@ import { ChatEngine } from "@ravex/server";
 const app = express();
 const httpServer = createServer(app);
 
-const engine = new ChatEngine(httpServer);
+const engine = new ChatEngine(httpServer, { authenticate });
 
 httpServer.listen(3000, () => {
   console.log("Express + Ravex running on port 3000");
@@ -32,7 +39,7 @@ import { ChatEngine } from "@ravex/server";
 
 const fastify = Fastify();
 
-const engine = new ChatEngine(fastify.server);
+const engine = new ChatEngine(fastify.server, { authenticate });
 
 fastify.listen({ port: 3000 }, () => {
   console.log("Fastify + Ravex running on port 3000");
@@ -50,7 +57,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const httpServer = app.getHttpServer();
-  const engine = new ChatEngine(httpServer);
+  const engine = new ChatEngine(httpServer, { authenticate });
 
   await app.listen(3000);
   console.log("NestJS + Ravex running on port 3000");
@@ -72,7 +79,7 @@ const server = serve({ fetch: app.fetch, port: 3000 }, (info) => {
   console.log(`Hono + Ravex running on port ${info.port}`);
 });
 
-const engine = new ChatEngine(server as Server);
+const engine = new ChatEngine(server as Server, { authenticate });
 ```
 
 ## Koa
@@ -85,7 +92,7 @@ import { ChatEngine } from "@ravex/server";
 const app = new Koa();
 const httpServer = createServer(app.callback());
 
-const engine = new ChatEngine(httpServer);
+const engine = new ChatEngine(httpServer, { authenticate });
 
 httpServer.listen(3000, () => {
   console.log("Koa + Ravex running on port 3000");

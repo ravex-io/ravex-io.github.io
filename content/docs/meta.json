@@ -4,6 +4,7 @@
   "pages": [
     "index",
     "getting-started",
+    "add-to-existing-app",
     "---Guides---",
     "guides/core-concepts",
     "guides/authentication",

@@ -7,6 +7,19 @@ description: Install ravex and build your first real-time chat experience in min
 
 Get up and running with ravex in under 5 minutes.
 
+## The quickest way
+
+If you already have a Node.js app, run this in its directory:
+
+```bash
+npx @ravex/init
+node ravex/demo.mjs
+```
+
+It installs both packages, writes setup files and a working demo, and shows how to connect Ravex to your HTTP server. See [Add to an Existing App](/docs/add-to-existing-app).
+
+To set things up yourself, follow the steps below.
+
 ## Installation
 
 Choose your preferred package manager:
@@ -42,6 +55,11 @@ import { ChatEngine } from "@ravex/server";
 const httpServer = createServer();
 
 const engine = new ChatEngine(httpServer, {
+  // Verify the login token your app already issues. Return null to reject the connection.
+  authenticate: async (handshake) => {
+    const session = await verifySession(handshake.auth.token); // your own check
+    return session ? { id: session.userId, username: session.username } : null;
+  },
   socket: {
     cors: { origin: "*" },
   },
@@ -56,18 +74,11 @@ httpServer.listen(3000, () => {
 
 ```ts
 import { ChatClient } from "@ravex/client";
-import type { User } from "@ravex/client";
-
-const user: User = {
-  id: "user-123",
-  username: "alice",
-  status: "online",
-  socketIds: [],
-};
 
 const client = new ChatClient({
   url: "http://localhost:3000",
-  auth: { user },
+  // The token from your app's login flow; the server checks it in `authenticate`.
+  auth: { token: sessionToken },
 });
 
 client.onMessage((message) => {
@@ -85,6 +96,7 @@ await client.sendMessage({
 - [Server Quick Start](/docs/server/quick-start) — More detailed server setup
 - [Client Quick Start](/docs/client/quick-start) — Rich client examples
 - [Framework Integrations](/docs/server/framework-integrations) — Use with Express, Fastify, NestJS, etc.
+- [Authentication](/docs/guides/authentication) — Verify who is connecting
 - [Core Concepts](/docs/guides/core-concepts) — Understand the data models
 
 You're ready to build real-time chat experiences with full type safety.
