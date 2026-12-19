@@ -3,8 +3,6 @@ title: Introduction
 description: ravex is a production-ready, fully-typed real-time chat system for Node.js. Built on Socket.IO with first-class TypeScript support.
 ---
 
-# ravex
-
 **Type-safe real-time chat for any Node.js server.**
 
 ravex gives you everything you need to build modern chat experiences — presence, typing indicators, reactions, read receipts, and robust moderation — with excellent developer experience and zero lock-in.
@@ -13,7 +11,7 @@ ravex gives you everything you need to build modern chat experiences — presenc
 
 - **`@ravex/server`** — The core chat engine. Attach it to any Node.js HTTP server (Express, Fastify, NestJS, Hono, Koa, or plain `http`).
 - **`@ravex/client`** — The frontend SDK. A clean, promise-based wrapper around `socket.io-client` with full TypeScript inference.
-- **`@ravex/init`** — Adds Ravex to an existing app with `npx @ravex/init`: installs both SDKs, writes setup files and a demo, and connects Ravex to your HTTP server.
+- **`@ravex/init`** — Adds Ravex to an existing app with `npx @ravex/init`: installs both SDKs, writes setup files and a demo, and shows the change that connects Ravex to your HTTP server. Add `--apply` to have it make that change.
 
 ## Why ravex?
 
@@ -21,11 +19,16 @@ ravex gives you everything you need to build modern chat experiences — presenc
 - **End-to-end TypeScript** — Every event, payload, and method is fully typed
 - **Batteries included** — Presence, typing, reactions, read receipts, rate limiting
 - **Extensible** — Pluggable persistence adapters for PostgreSQL, MongoDB, Redis, etc.
-- **Battle-tested patterns** — Built on top of the proven Socket.IO ecosystem
+- **Built on Socket.IO** — Uses its transports, reconnection and ecosystem
 
 ## Quick Links
 
 <Cards>
+  <Card
+    title="Set up with a coding agent"
+    description="Copy a prompt that has your agent install and connect Ravex"
+    href="/docs/getting-started#set-up-with-a-coding-agent"
+  />
   <Card
     title="Get Started"
     description="Installation and a minimal end-to-end example"
@@ -33,7 +36,7 @@ ravex gives you everything you need to build modern chat experiences — presenc
   />
   <Card
     title="Add to an Existing App"
-    description="One command to install Ravex and connect it to your server"
+    description="Install Ravex, get setup files and a demo, and connect it to your server"
     href="/docs/add-to-existing-app"
   />
   <Card

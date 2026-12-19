@@ -3,8 +3,6 @@ title: API Reference
 description: Programmatic methods available on the ChatEngine instance.
 ---
 
-# API Reference
-
 ## Constructor
 
 ```ts
@@ -24,7 +22,8 @@ These methods are intended for **server-side** / admin use:
 - **`createRoom(options: CreateRoomOptions): Room`**
   - Programmatically creates a room on the server.
   - Automatically joins active members' sockets to the room.
-  - See `CreateRoomOptions` in `@ravex/types`.
+  - Options: `type` (`'personal' | 'group'`, required), `createdBy` (user id, required; becomes a member and admin), `name?`, `members?` (user ids), `admins?` (user ids; list them in `members` too, as admins are not added as members automatically), `maxMembers?`, `isPrivate?` (default `false`), `metadata?`.
+  - The room id is generated. Read it from the returned `room.id`.
 
 - **`getRoom(roomId: string): Room | undefined`**
 
@@ -40,6 +39,6 @@ These methods are intended for **server-side** / admin use:
   - Direct access to the underlying Socket.IO server instance.
 
 - **`destroy(): void`**
-  - Cleans up the rate limiter and presence handler intervals.
+  - Clears Ravex's timers and stops moderation. It does not close connections. To shut down fully, call `engine.destroy()` and then `await engine.io.close()`, which also closes the HTTP server.
 
 Most client actions (joining rooms, sending messages, etc.) go through Socket events rather than these direct methods.

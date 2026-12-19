@@ -2,52 +2,57 @@
 
 import { useGLTF, Environment } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useRef, Suspense, useState, useEffect } from "react";
+import { useInView, useReducedMotion } from "motion/react";
+import { useRef, Suspense, useState, useEffect, type RefObject } from "react";
 import * as THREE from "three";
+
+import { ErrorBoundary } from "@/components/error-boundary";
+import { cn } from "@/lib/cn";
 
 // Start fetching the model as soon as this module is evaluated —
 // before the component even mounts.
 useGLTF.preload("/model/ravex.gltf");
 
-function Model({
-  url,
-  mouse,
-  onLoad,
-}: {
-  url: string;
-  mouse: { x: number; y: number };
-  onLoad: () => void;
-}) {
+/** Pointer position from -1 to 1 on each axis. A ref, so moving the pointer doesn't re-render. */
+export type Pointer = RefObject<{ x: number; y: number }>;
+
+function Model({ url, pointer }: { url: string; pointer: Pointer }) {
   const { scene } = useGLTF(url);
   const ref = useRef<THREE.Group>(null);
 
-  // Fires once after Suspense resolves — the model is guaranteed on-screen.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    onLoad();
-  }, []);
-
   useFrame(() => {
     if (ref.current) {
-      ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, mouse.x * 0.4, 0.08);
-      ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, -mouse.y * 0.2, 0.08);
+      const { x, y } = pointer.current;
+      ref.current.rotation.y = THREE.MathUtils.lerp(ref.current.rotation.y, x * 0.4, 0.08);
+      ref.current.rotation.x = THREE.MathUtils.lerp(ref.current.rotation.x, -y * 0.2, 0.08);
     }
   });
 
-  return <primitive ref={ref} object={scene} scale={0.05} />;
+  return <primitive ref={ref} object={scene} scale={0.085} />;
 }
 
-export default function ModelViewer({
-  mouse = { x: 0, y: 0 },
-}: {
-  mouse?: { x: number; y: number };
-}) {
+/** Reports that everything beside it in the same Suspense boundary has loaded. */
+function Ready({ onReady }: { onReady: (ready: true) => void }) {
+  useEffect(() => onReady(true), [onReady]);
+  return null;
+}
+
+export default function ModelViewer({ pointer }: { pointer: Pointer }) {
   const [ready, setReady] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const inView = useInView(container, { initial: true });
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", minHeight: 300 }}>
-      {/* Canvas renders freely underneath — no opacity tricks */}
+    <div
+      ref={container}
+      aria-hidden
+      // Fades in as a whole, so the page's grid stays visible behind it until then.
+      className={cn("size-full transition-opacity duration-400", !ready && "opacity-0")}
+    >
       <Canvas
+        // Stop drawing once the raven is scrolled away, and draw only on change without motion.
+        frameloop={!inView ? "never" : reduceMotion ? "demand" : "always"}
         camera={{ position: [0, 0, 5], fov: 45 }}
         gl={{ alpha: true }}
         style={{ background: "transparent" }}
@@ -64,29 +69,14 @@ export default function ModelViewer({
         <directionalLight position={[0, 4, 2]} intensity={1} color="#d4c8b0" />
 
         <Suspense fallback={null}>
-          <Model url="/model/ravex.gltf" mouse={mouse} onLoad={() => setReady(true)} />
-          <Environment preset="dawn" />
+          <Model url="/model/ravex.gltf" pointer={pointer} />
+          {/* The light comes from another site. Without it, the raven is only a dark shape. */}
+          <ErrorBoundary fallback={<Ready onReady={setReady} />}>
+            <Environment preset="dawn" />
+            <Ready onReady={setReady} />
+          </ErrorBoundary>
         </Suspense>
-
-        {/*<OrbitControls enableZoom={false} />*/}
       </Canvas>
-
-      {/*
-        Overlay that sits on top of the canvas and matches the page background.
-        It's always painted, so any canvas initialization flash is hidden behind it.
-        Fades to transparent (pointer-events: none) once the model is ready.
-        This approach is immune to React commit-timing races that opacity-on-canvas causes.
-      */}
-      <div
-        className="bg-fd-background"
-        style={{
-          position: "absolute",
-          inset: 0,
-          opacity: ready ? 0 : 1,
-          transition: "opacity 0.4s ease",
-          pointerEvents: "none",
-        }}
-      />
     </div>
   );
 }

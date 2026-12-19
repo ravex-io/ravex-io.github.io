@@ -1,27 +1,8 @@
 # ravex-docs
 
-Documentation site for [ravex](https://github.com/ravex-io/ravex) — a type-safe, plug-and-play real-time chat system for any Node.js server.
+Documentation site for [ravex](https://github.com/ravex-io/ravex), a type-safe, plug-and-play real-time chat system for any Node.js server. Live at [ravex-io.github.io](https://ravex-io.github.io).
 
-Built with [Next.js](https://nextjs.org) and [Fumadocs](https://fumadocs.dev), exported as a fully static site.
-
-## Stack
-
-- **Framework**: Next.js 16 (static export)
-- **Docs engine**: Fumadocs (MDX, search, TOC, LLM routes)
-- **Styling**: Tailwind CSS v4 + Fumadocs UI (black theme)
-- **3D hero**: React Three Fiber + `@react-three/drei`
-- **Package manager**: pnpm
-
-## Project structure
-
-```
-content/docs/        # MDX source files (edit these to update docs)
-src/app/             # Next.js App Router pages and route handlers
-src/components/      # UI components (model-viewer, home, mdx, ui)
-src/lib/             # Shared config (source, layout, shared constants)
-scripts/             # Build-time utilities
-public/              # Static assets (logo, 3D model)
-```
+Built with [React Router](https://reactrouter.com) and [Fumadocs](https://fumadocs.dev), prerendered to static files.
 
 ## Getting started
 
@@ -30,70 +11,38 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Other commands: `pnpm build` writes the static site to `build/client`, `pnpm start` serves that build, `pnpm lint` and `pnpm format` check and format the code.
 
-## Building for production
+## Project structure
 
-```bash
-pnpm build
 ```
-
-This runs `next build` followed by a `postbuild` step that copies raw markdown source files into `out/docs/` so that any `.md`-suffixed URL (e.g. `/docs/getting-started.md`) serves the raw markdown directly from the CDN.
-
-The static output is in `out/`.
+content/docs/        # MDX pages (edit these to update the docs)
+app/routes/          # Home, docs, search and sitemap routes
+app/llms/            # llms.txt, llms-full.txt and per-page Markdown
+app/components/      # UI components
+app/lib/             # Shared config, content source and the setup prompt
+public/              # Static files
+```
 
 ## Writing docs
 
-All documentation lives in `content/docs/` as `.mdx` files. Sidebar order and labels are controlled by `meta.json` files in each directory.
+Pages live in `content/docs/`. The `meta.json` files set the sidebar order and groups. The page title comes from the frontmatter, so don't repeat it as a heading.
 
+Use an `npm` code fence for install commands. It becomes tabs for npm, pnpm, yarn and bun:
+
+````md
+```npm
+npm install @ravex/server
 ```
-content/docs/
-├── meta.json              # Top-level sidebar groups
-├── index.mdx              # /docs
-├── getting-started.mdx    # /docs/getting-started
-├── server/
-│   ├── meta.json
-│   └── *.mdx              # /docs/server/*
-├── client/
-│   ├── meta.json
-│   └── *.mdx              # /docs/client/*
-└── guides/
-    ├── meta.json
-    └── *.mdx              # /docs/guides/*
-```
+````
 
-## Configuration
+## The setup prompt
 
-Key constants are in [`src/lib/shared.ts`](src/lib/shared.ts):
-
-```ts
-export const appName = "ravex";
-export const docsRoute = "/docs";
-export const gitConfig = {
-  user: "ravex-io",
-  repo: "ravex",
-  branch: "main",
-};
-```
-
-## Features
-
-- **Static export** — deploy anywhere (GitHub Pages, Cloudflare Pages, S3, etc.)
-- **Full-text search** — Orama-powered, pre-indexed at build time
-- **OG images** — Auto-generated per page at `/og/docs/[...slug]/image.png`
-- **LLM-friendly** — `/llms.txt`, `/llms-full.txt`, and raw markdown at `/docs/**/*.md`
-- **Sitemap & robots** — Auto-generated from content
+`<SetupPrompt />` shows a card that copies a prompt for coding agents. The text is in [`app/lib/setup-prompt.ts`](app/lib/setup-prompt.ts) and is also written into the Markdown versions of the pages that use it. Update it when `@ravex/init` or the public API changes. The README of [ravex-io/ravex](https://github.com/ravex-io/ravex) has a copy of the prompt, so update that too.
 
 ## Deployment
 
-Deploy the `out/` directory to any static host. No server required.
-
-```bash
-pnpm build   # generates out/
-```
-
-For **Cloudflare Pages**, set build command to `pnpm build` and output directory to `out`.  
-For **GitHub Pages**, push the `out/` directory or use a deploy action.
+Pushing to `main` builds the site and deploys it to GitHub Pages.
 
 ## License
 

@@ -3,8 +3,6 @@ title: Configuration
 description: All options you can pass when creating a ChatEngine.
 ---
 
-# Configuration
-
 `new ChatEngine(server, options?)`
 
 ## Authentication
@@ -12,28 +10,81 @@ description: All options you can pass when creating a ChatEngine.
 - `authenticate` — `(handshake) => user | null` (may be async). Verifies who is connecting and returns their user (`{ id, username?, displayName?, avatar?, status?, metadata? }`). Return `null` or throw to reject the connection. **Without it, every connection is rejected.** See [Authentication](/docs/guides/authentication).
 - `insecureTrustClientUser` — Development only. Trusts the `auth.user` object sent by the client, so anyone can connect as any user. Ignored when `authenticate` is set. Default: `false`.
 
-## Main Option Groups
+## Options
 
-- `namespace` — Socket.IO namespace
-- `socket` — Socket.IO server options (CORS, transports, etc.)
-- `persistence` — Your `PersistenceAdapter` implementation
-- `messageMiddleware` — Array of middleware functions that run before a message is processed/saved
-- `message` — `{ allowEdits?, allowDeletes?, maxMessageLength? }`
-- `typing` — `{ typingTimeout?, typingThrottle? }`
-- `presence` — `{ awayTimeout?, heartbeat?, heartbeatInterval? }`
-- `rateLimit` — `{ maxMessages?, windowMs?, typingThrottle? }`
+| Option                       | Default  | Description                                                                                                                 |
+| ---------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `namespace`                  | `"/"`    | Socket.IO namespace, starting with `/` (for example `"/chat"`). Pass the same value as the client's `namespace`.            |
+| `socket`                     | none     | Socket.IO server options (CORS, transports, path, adapter). Ignored when you pass an existing Socket.IO `Server`.           |
+| `persistence`                | none     | Your [`PersistenceAdapter`](/docs/guides/persistence).                                                                      |
+| `messageMiddleware`          | `[]`     | Functions that run before a sent message is delivered. See [below](#message-middleware).                                    |
+| `message.allowEdits`         | `false`  | Lets users edit their own messages. Otherwise `editMessage` fails with `FORBIDDEN`.                                         |
+| `message.allowDeletes`       | `false`  | Lets users delete their own messages, and room admins delete any. Otherwise `deleteMessage` fails with `FORBIDDEN`.         |
+| `message.maxMessageLength`   | `10000`  | Characters per sent message. Edits are checked only when `moderation` is on.                                                |
+| `typing.typingTimeout`       | `3000`   | Ms until a typing indicator clears by itself.                                                                               |
+| `typing.typingThrottle`      | `300`    | Minimum ms between typing broadcasts per user and room. `rateLimit.typingThrottle` is an alias.                             |
+| `presence.awayTimeout`       | `300000` | Ms after the last `client.ping()` or `client.setStatus()` before a user becomes `away`. The client does not ping by itself. |
+| `presence.heartbeat`         | `true`   | Sends `presence:heartbeat` to clients.                                                                                      |
+| `presence.heartbeatInterval` | `30000`  | Ms between heartbeats.                                                                                                      |
+| `rateLimit.maxMessages`      | `60`     | Messages per user per window.                                                                                               |
+| `rateLimit.windowMs`         | `60000`  | Window length in ms.                                                                                                        |
+| `moderation`                 | off      | Blocks abusive messages. See [below](#moderation).                                                                          |
 
-**Note**: `typingThrottle` exists in both `typing` and `rateLimit` configs for different purposes.
+## CORS
+
+The Ravex client connects over WebSocket, which browsers do not restrict with CORS, so a frontend on another origin can connect without extra setup. You need CORS only if the client uses HTTP long-polling, for example because you changed its `transports`, or if a page without a bundler loads the Socket.IO client from the Ravex server. Then list your frontend's origin:
+
+```ts
+new ChatEngine(httpServer, {
+  authenticate,
+  socket: { cors: { origin: ["http://localhost:5173"], credentials: true } },
+});
+```
+
+The client sends credentials by default, so `origin: "*"` does not work with long-polling. Your web framework's own CORS middleware does not apply to Ravex. CORS is not access control: `authenticate` decides who can connect.
+
+## Message Middleware
+
+```ts
+import { ChatError, ErrorCodes, type MessageMiddleware } from "@ravex/server";
+
+const noLinks: MessageMiddleware = (message, user, next) => {
+  if (message.content.includes("http")) {
+    return next(new ChatError("Links are not allowed", ErrorCodes.FORBIDDEN));
+  }
+  next();
+};
+```
+
+Call `next()` to continue, or `next(error)` to reject the send. A `ChatError` keeps its code and message; any other error reaches the client as `INTERNAL_ERROR`. A middleware that is not async must always call `next`, otherwise the send never finishes and the client times out. An async middleware can throw to reject; if it returns without throwing, the message is accepted.
+
+Middleware runs on new messages only, **not on edits**, so leave `allowEdits` off if it enforces content rules.
 
 ## Event Hooks
 
-You can register callbacks for:
+- `onMessage(message)`
+- `onEdit(message, previousContent)`
+- `onDelete(message)`
+- `onRead(userId, messageId, roomId)`
+- `onReaction({ messageId, roomId, emoji }, message)`
+- `onStatusChange(userId, previousStatus)` — read the new status with `engine.getUser(userId)?.status`
+- `onFlagged(message, flag)` — `moderation` blocked a message
 
-- `onMessage`
-- `onEdit`
-- `onDelete`
-- `onRead`
-- `onReaction`
-- `onStatusChange`
+Hooks may be async; their errors are logged. Without a `persistence` adapter, `onDelete` is not called, `onEdit` receives only `id`, `roomId`, `senderId`, `content` and `editedAt` (with an empty `previousContent`), and the `message` passed to `onReaction` has only an `id`.
 
-See the full type definitions for exact signatures.
+## Moderation
+
+Optional and off by default. `moderation` screens the text of every sent and edited message with [Jev](https://docs.typesafe.ai) (TypeSafe AI) before it is delivered or saved.
+
+```ts
+const engine = new ChatEngine(httpServer, {
+  authenticate,
+  // ChatEngine throws at startup if apiKey is empty, so enable it only where a key is set.
+  moderation: process.env.TYPESAFE_API_KEY ? { apiKey: process.env.TYPESAFE_API_KEY } : undefined,
+  onFlagged: (message, flag) => console.log(message.senderId, flag.reason, flag.scores),
+});
+```
+
+Blocked messages fail with `MESSAGE_BLOCKED`. Every check is billed to your key, and message text is sent to TypeSafe AI, so cover that in your privacy policy.
+
+When Jev can't answer, the default `failMode: "open"` delivers the message unscreened. Set `failMode: "closed"` to reject it with `MODERATION_UNAVAILABLE` instead. See the [server README](https://github.com/ravex-io/ravex/tree/main/packages/server#moderation-jev) for thresholds, custom policies and the other options.

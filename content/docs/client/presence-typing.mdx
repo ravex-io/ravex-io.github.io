@@ -3,12 +3,12 @@ title: Presence & Typing
 description: User status, heartbeats, and typing indicators.
 ---
 
-# Presence & Typing
-
 ## Presence
 
 - `setStatus('online' | 'away' | 'busy')`
-- `ping()` — manual heartbeat
+- `ping()` — reports activity and sets the status to `online`
+
+Users are marked `away` after 5 minutes without a `ping()` or `setStatus()` (the server's `presence.awayTimeout`); this also applies to `busy`. The timer starts only after the first `ping()`, `setStatus('online')` or `setStatus('busy')` on each connection. If you want automatic away status, call `client.ping()` after connecting and when the user is active, for example on input, at most once a minute.
 
 ## Typing Indicators
 

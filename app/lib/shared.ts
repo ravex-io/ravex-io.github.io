@@ -10,3 +10,10 @@ export const gitConfig = {
   repo: "ravex",
   branch: "main",
 };
+
+/** The repo that holds this site and content/docs. */
+export const docsGitConfig = {
+  user: "ravex-io",
+  repo: "ravex-io.github.io",
+  branch: "main",
+};

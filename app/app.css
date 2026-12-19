@@ -18,23 +18,21 @@ body {
   font-family: "Space Grotesk Variable", sans-serif;
 }
 
+:root,
+.dark {
+  /* The theme's own focus ring has less than 3:1 contrast. */
+  --color-fd-ring: var(--color-fd-muted-foreground);
+}
+
+:root {
+  /* The copper light on the raven. The landing page's only accent. */
+  --raven: #8f4a3e;
+}
+
+.dark {
+  --raven: #d39a8c;
+}
+
 @theme inline {
-  --animate-marquee: marquee var(--duration) infinite linear;
-  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(calc(-100% - var(--gap)));
-    }
-  }
-  @keyframes marquee-vertical {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(calc(-100% - var(--gap)));
-    }
-  }
+  --color-raven: var(--raven);
 }

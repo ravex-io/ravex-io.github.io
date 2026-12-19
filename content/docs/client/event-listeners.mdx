@@ -3,8 +3,6 @@ title: Event Listeners
 description: Subscribe to real-time events from the server.
 ---
 
-# Event Listeners
-
 Use these methods to react to real-time updates. Each returns an unsubscribe function.
 
 ## Message Events
@@ -14,6 +12,8 @@ Use these methods to react to real-time updates. Each returns an unsubscribe fun
 - `onMessageDeleted(listener: (data: { messageId: string; roomId: string; deletedBy: string }) => void)`
 - `onReaction(listener: (data: { messageId: string; roomId: string; userId: string; username: string; emoji: string; reactedAt: Date }) => void)`
 - `onReadReceipt(listener: (data: { messageId: string; roomId: string; readBy: string; readAt: Date }) => void)`
+
+`onMessage` fires for every member of the room, **including the sender**. Render messages from `onMessage` only, or match them by `message.id`, so a sent message doesn't appear twice.
 
 ## Typing Events
 
@@ -33,11 +33,36 @@ Use these methods to react to real-time updates. Each returns an unsubscribe fun
 - `onRoomDeleted(listener: (data: { roomId: string }) => void)`
 - `onKickedFromRoom(listener: (data: { roomId: string; reason: string }) => void)`
 
-## Error Events
+## Errors
 
-- `onError(listener: (data: { code: string; message: string }) => void)`
+When the server refuses a request, the method's promise rejects with a `ChatRequestError` that has a `code`:
 
-**Note**: All `onXxx` methods return an unsubscribe function. The server uses structured error codes (see `ErrorCodes` in `@ravex/types` or server source).
+```ts
+import { ChatRequestError } from "@ravex/client";
+
+try {
+  await client.sendMessage({ roomId, content });
+} catch (err) {
+  if (err instanceof ChatRequestError) console.error(err.code, err.message);
+  else throw err; // for example a timeout, because the client is not connected
+}
+```
+
+| Code                                        | Meaning                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `VALIDATION_ERROR`                          | A required field is missing or invalid.                                                                |
+| `ROOM_NOT_FOUND`, `MESSAGE_NOT_FOUND`       | No such room or message.                                                                               |
+| `ROOM_FULL`                                 | The room reached `maxMembers`.                                                                         |
+| `UNAUTHORIZED`                              | You are not a member or not a room admin, the room is private, or the message belongs to someone else. |
+| `FORBIDDEN`                                 | Edits or deletes are off on the server.                                                                |
+| `MESSAGE_TOO_LONG`                          | The message exceeds `maxMessageLength`.                                                                |
+| `RATE_LIMIT_EXCEEDED`, `USER_MUTED`         | The user sent too much or is muted in the room.                                                        |
+| `MESSAGE_BLOCKED`, `MODERATION_UNAVAILABLE` | [Moderation](/docs/server/configuration#moderation) blocked or couldn't check the message.             |
+| `INTERNAL_ERROR`                            | The server failed.                                                                                     |
+
+The server exports these as `ErrorCodes` from `@ravex/server`. For connection failures, see [When it doesn't connect](/docs/client/quick-start#when-it-doesnt-connect).
+
+`onError` listens for an event the current server does not send.
 
 ## Usage Example
 
