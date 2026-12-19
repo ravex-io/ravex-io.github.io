@@ -1,13 +1,19 @@
 ---
 title: Getting Started
-description: Install ravex and build your first real-time chat experience in minutes.
+description: Install ravex and send your first real-time message in minutes.
 ---
 
-# Getting Started
+There are three ways to start: let your coding agent do it, run the initializer, or install the packages yourself.
 
-Get up and running with ravex in under 5 minutes.
+## Set up with a coding agent
 
-## The quickest way
+Copy this prompt and paste it into your coding agent, opened in your app's folder. It tells the agent how to install Ravex, connect it to your server and login, and check that it works.
+
+<SetupPrompt />
+
+Review the change before you ship it, above all the login check in `authenticate`.
+
+## Run the initializer
 
 If you already have a Node.js app, run this in its directory:
 
@@ -18,85 +24,98 @@ node ravex/demo.mjs
 
 It installs both packages, writes setup files and a working demo, and shows how to connect Ravex to your HTTP server. See [Add to an Existing App](/docs/add-to-existing-app).
 
-To set things up yourself, follow the steps below.
+## Install the packages yourself
 
-## Installation
-
-Choose your preferred package manager:
-
-```bash
-# Server (backend)
-pnpm add @ravex/server
-
-# Client (frontend / Node)
-pnpm add @ravex/client
-```
-
-```bash
+```npm
 npm install @ravex/server @ravex/client
 ```
 
-```bash
-yarn add @ravex/server @ravex/client
+If your backend and frontend are separate packages, install `@ravex/server` in the backend and `@ravex/client` in the frontend.
+
+### Try it in one file
+
+Save this as `chat.mjs` in the folder where you installed the packages and run `node chat.mjs`. It starts a server, connects two users, and prints `Bob received from Alice: Hello Bob!`.
+
+```js title="chat.mjs"
+import { createServer } from "node:http";
+import { ChatEngine } from "@ravex/server";
+import { ChatClient } from "@ravex/client";
+
+// Stand-in for your app's login. Replace it with your real session or JWT check.
+const sessions = new Map([
+  ["alice-token", { id: "alice", username: "Alice" }],
+  ["bob-token", { id: "bob", username: "Bob" }],
+]);
+
+// Server
+const httpServer = createServer();
+const engine = new ChatEngine(httpServer, {
+  authenticate: (handshake) => sessions.get(handshake.auth.token) ?? null,
+});
+await new Promise((resolve) => httpServer.listen(3000, resolve));
+
+// Clients. In a real app, each one runs in its own browser.
+const connect = (token) =>
+  new Promise((resolve, reject) => {
+    const client = new ChatClient({ url: "http://localhost:3000", auth: { token } });
+    client.rawSocket.once("connect", () => resolve(client));
+    client.rawSocket.once("connect_error", reject);
+  });
+const alice = await connect("alice-token");
+const bob = await connect("bob-token");
+const received = new Promise((resolve) => bob.onMessage(resolve));
+
+// The server generates the room id. `members` are the user ids `authenticate` returns.
+const room = await alice.createRoom({ type: "group", name: "General", members: ["bob"] });
+await alice.sendMessage({ roomId: room.id, content: "Hello Bob!" });
+
+const message = await received;
+console.log(`Bob received from ${message.senderName}: ${message.content}`);
+
+// Stop everything, so the script exits.
+alice.disconnect();
+bob.disconnect();
+engine.destroy();
+await engine.io.close();
 ```
 
-> **Note**: You do **not** need to install `@ravex/types` separately. The types are automatically included when you install the server or client packages.
+### In your app
 
-## Minimal Example
+Split the same code between your backend and your frontend. `verifySession` and `getSessionToken` stand for your app's own login code.
 
-Here's the smallest possible end-to-end setup.
-
-### 1. Server
-
-```ts
-import { createServer } from "http";
+```ts title="Backend"
 import { ChatEngine } from "@ravex/server";
 
-const httpServer = createServer();
-
 const engine = new ChatEngine(httpServer, {
-  // Verify the login token your app already issues. Return null to reject the connection.
+  // Return the user for a valid login, or null to reject the connection.
   authenticate: async (handshake) => {
-    const session = await verifySession(handshake.auth.token); // your own check
+    const session = await verifySession(handshake.auth.token);
     return session ? { id: session.userId, username: session.username } : null;
   },
-  socket: {
-    cors: { origin: "*" },
-  },
-});
-
-httpServer.listen(3000, () => {
-  console.log("Ravex server running on http://localhost:3000");
 });
 ```
 
-### 2. Client
-
-```ts
+```ts title="Frontend"
 import { ChatClient } from "@ravex/client";
 
 const client = new ChatClient({
   url: "http://localhost:3000",
-  // The token from your app's login flow; the server checks it in `authenticate`.
-  auth: { token: sessionToken },
+  auth: async () => ({ token: await getSessionToken() }),
 });
 
 client.onMessage((message) => {
-  console.log("New message:", message);
+  console.log(message.senderName, message.content);
 });
 
-await client.sendMessage({
-  roomId: "general",
-  content: "Hello from ravex!",
-});
+const room = await client.createRoom({ type: "group", name: "General" });
+await client.sendMessage({ roomId: room.id, content: "Hello from ravex!" });
 ```
+
+If nothing arrives, see [When it doesn't connect](/docs/client/quick-start#when-it-doesnt-connect).
 
 ## Next Steps
 
-- [Server Quick Start](/docs/server/quick-start) — More detailed server setup
-- [Client Quick Start](/docs/client/quick-start) — Rich client examples
-- [Framework Integrations](/docs/server/framework-integrations) — Use with Express, Fastify, NestJS, etc.
 - [Authentication](/docs/guides/authentication) — Verify who is connecting
+- [Framework Integrations](/docs/server/framework-integrations) — Use with Express, Fastify, NestJS, etc.
+- [Rooms](/docs/client/rooms) — Create rooms and add people to them
 - [Core Concepts](/docs/guides/core-concepts) — Understand the data models
-
-You're ready to build real-time chat experiences with full type safety.

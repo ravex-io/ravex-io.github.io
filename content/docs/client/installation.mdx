@@ -3,39 +3,25 @@ title: Installation
 description: Install @ravex/client in your frontend or Node.js application.
 ---
 
-# Installation
-
 <Callout type="info">
   Adding Ravex to an existing Node.js app? Run `npx @ravex/init` instead. It installs both packages
   and writes setup files. See [Add to an Existing App](/docs/add-to-existing-app).
 </Callout>
 
-## Package Managers
-
-```bash
-pnpm add @ravex/client
-```
-
-```bash
+```npm
 npm install @ravex/client
 ```
 
-```bash
-yarn add @ravex/client
-```
+## Types
 
-## Peer Dependencies
-
-- `socket.io-client`
-
-These are installed automatically in most cases.
-
-## Type Imports
-
-You can import shared types directly from the client package:
+Method arguments, results and event payloads are typed. The entity types are not exported by name, so derive them from `ChatClient` when you need one:
 
 ```ts
-import type { User, Message, Room } from "@ravex/client";
+import type { ChatClient } from "@ravex/client";
+
+type Message = Awaited<ReturnType<ChatClient["sendMessage"]>>;
+type Room = Awaited<ReturnType<ChatClient["createRoom"]>>;
+type CreateRoomPayload = Parameters<ChatClient["createRoom"]>[0];
 ```
 
 ## Next Steps

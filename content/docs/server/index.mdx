@@ -3,18 +3,17 @@ title: Server SDK
 description: The core real-time chat engine. Attach ChatEngine to any Node.js HTTP server.
 ---
 
-# Server SDK
-
 `@ravex/server` is the heart of ravex. It turns any standard Node.js HTTP server into a powerful, typed real-time chat backend.
 
 ## Features
 
 - Room management (create, join, leave, kick, members)
-- Presence system with automatic away detection
+- Presence system (online, away, busy, offline)
 - Typing indicators with debounce/throttle
-- Message editing, deletion, reactions, and read receipts
+- Reactions and read receipts, plus message editing and deletion when you enable them
 - Built-in rate limiting
 - Optional persistence adapters
+- Optional moderation that blocks abusive messages
 - Full TypeScript support
 
 ## Quick Links

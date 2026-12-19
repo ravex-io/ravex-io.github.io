@@ -3,8 +3,6 @@ title: Quick Start
 description: Attach ChatEngine to a plain Node.js HTTP server.
 ---
 
-# Quick Start
-
 The fastest way to get a ravex server running. To add Ravex to an app you already have, [`npx @ravex/init`](/docs/add-to-existing-app) can do this for you.
 
 `authenticate` returns the user for a valid credential, or `null`. Without it, every connection is rejected. See [Authentication](/docs/guides/authentication).
@@ -17,12 +15,11 @@ const httpServer = createServer();
 
 const engine = new ChatEngine(httpServer, {
   // Required: verify who is connecting. Return null to reject the connection.
-  authenticate: async (handshake) => verifySession(handshake.auth.token),
-  // CORS for Socket.IO
-  socket: {
-    cors: { origin: "*" },
+  authenticate: async (handshake) => {
+    const session = await verifySession(handshake.auth.token); // your own check
+    return session ? { id: session.userId, username: session.username } : null;
   },
-  // Optional: customize messaging behavior
+  // Edits and deletes are off unless you enable them
   message: {
     allowEdits: true,
     allowDeletes: true,
@@ -39,6 +36,8 @@ httpServer.listen(3000, () => {
   console.log("Ravex chat server running on port 3000");
 });
 ```
+
+No login system yet? For local testing only, replace `authenticate` with `insecureTrustClientUser: true` and connect with `auth: { user: { id: "1", username: "alice" } }`. See [Local Development](/docs/guides/authentication#local-development).
 
 ## What You Get
 

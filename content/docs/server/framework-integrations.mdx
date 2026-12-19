@@ -3,8 +3,6 @@ title: Framework Integrations
 description: Use ChatEngine with Express, Fastify, NestJS, Hono, Koa, and more.
 ---
 
-# Framework Integrations
-
 `ChatEngine` works with any Node.js HTTP server. Here are examples for popular frameworks.
 
 Each example passes an `authenticate` function that verifies the connecting user. Without it, every connection is rejected. See [Authentication](/docs/guides/authentication).
@@ -41,7 +39,9 @@ const fastify = Fastify();
 
 const engine = new ChatEngine(fastify.server, { authenticate });
 
-fastify.listen({ port: 3000 }, () => {
+// Set the host: with the default `localhost`, Fastify opens a second server that Ravex isn't attached to.
+// Use "0.0.0.0" to accept connections from other machines.
+fastify.listen({ port: 3000, host: "127.0.0.1" }, () => {
   console.log("Fastify + Ravex running on port 3000");
 });
 ```

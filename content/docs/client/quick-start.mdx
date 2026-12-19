@@ -3,8 +3,6 @@ title: Quick Start
 description: Connect a client and exchange messages.
 ---
 
-# Quick Start
-
 ```ts
 import { ChatClient } from "@ravex/client";
 
@@ -20,12 +18,36 @@ client.onMessage((message) => {
   console.log("New message received:", message);
 });
 
-// 3. Send a message
+// 3. Create a room and send a message to it. The server generates the room id.
+const room = await client.createRoom({ type: "group", name: "General", members: ["bob"] });
 await client.sendMessage({
-  roomId: "room-abc",
+  roomId: room.id,
   content: "Hello everyone!",
 });
 ```
+
+`sessionToken` is your app's own login token, and `members` are the user ids your server's `authenticate` returns. See [Rooms](/docs/client/rooms).
+
+## When it doesn't connect
+
+The client connects in the background, so listen for connection errors:
+
+```ts
+client.rawSocket.on("connect_error", (err) => {
+  if (client.rawSocket.active) {
+    console.warn("Server unreachable, retrying:", err.message);
+  } else {
+    console.error("Server refused the connection:", err.message);
+  }
+});
+```
+
+| What you see                            | Cause                                                                                                    | What happens next                                                                                                                           |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Authentication failed`                 | `authenticate` returned `null` or threw, is missing on the server, or the client's `auth` function threw | No automatic retry. If `auth` is a function, call `client.connect()` once it can return a valid token; otherwise create a new `ChatClient`. |
+| `websocket error`                       | Server down, wrong `url`, or blocked WebSocket                                                           | Retries automatically. If WebSocket is blocked, retrying won't help: put `"polling"` first in `transports`.                                 |
+| `Invalid namespace`                     | `url` has a trailing slash or a path, or `namespace` differs from the server's                           | No automatic retry. Fix the options.                                                                                                        |
+| `Request "..." timed out after 10000ms` | Usually a method was called while not connected                                                          | Check `connect_error` for the real cause.                                                                                                   |
 
 ## Connection Management
 

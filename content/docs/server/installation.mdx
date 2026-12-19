@@ -1,37 +1,18 @@
 ---
 title: Installation
-description: Install @ravex/server and its peer dependencies.
+description: Install @ravex/server in your Node.js app.
 ---
-
-# Installation
 
 <Callout type="info">
   Adding Ravex to an existing Node.js app? Run `npx @ravex/init` instead. It installs both packages
   and writes setup files. See [Add to an Existing App](/docs/add-to-existing-app).
 </Callout>
 
-## Package Managers
-
-```bash
-pnpm add @ravex/server
-```
-
-```bash
+```npm
 npm install @ravex/server
 ```
 
-```bash
-yarn add @ravex/server
-```
-
-## Peer Dependencies
-
-`@ravex/server` has the following peer dependencies (usually already present in your project):
-
-- `socket.io`
-- `socket.io-adapter` (if using a custom adapter)
-
-These are installed automatically in most cases.
+`socket.io` is included, so there is nothing else to install. Add `socket.io` or an adapter package yourself only if your own code imports it, for example to pass an existing Socket.IO server to `ChatEngine`.
 
 ## TypeScript
 

@@ -3,8 +3,6 @@ title: Configuration & Initialization
 description: All options available when creating a ChatClient.
 ---
 
-# Configuration & Initialization
-
 ```ts
 const client = new ChatClient({
   url: "http://localhost:3000",
@@ -16,9 +14,14 @@ const client = new ChatClient({
 });
 ```
 
-## Key Options
+## Options
 
-- `url` — Base URL of your ravex server
-- `auth` — The credential sent when connecting, usually `{ token }`. The server reads it in its `authenticate` option. Pass a function, as above, to fetch a fresh token on every connection, including reconnects. See the [Authentication guide](/docs/guides/authentication).
-
-See the full options in the [Client Quick Start](/docs/client/quick-start) and source types.
+| Option            | Default                    | Description                                                                                                                                                                                                                                                                                            |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `url`             | `""`                       | Origin of your Ravex server, such as `https://chat.example.com`. **No trailing slash and no path**, or the connection fails with `Invalid namespace`. In a browser, omit it if the server is on the same origin.                                                                                       |
+| `auth`            | none                       | The credential sent when connecting, usually `{ token }`, or a function (may be async) called on every connection, including reconnects. See [Authentication](/docs/guides/authentication).                                                                                                            |
+| `namespace`       | `"/"`                      | Must match the server's `namespace` and start with `/`.                                                                                                                                                                                                                                                |
+| `transports`      | `["websocket", "polling"]` | Socket.IO transports. The client connects with the first one only and does not fall back to the others. Use `["polling", "websocket"]` if WebSocket may be blocked: it starts with HTTP long-polling and upgrades when it can. Cross-origin clients then need [CORS](/docs/server/configuration#cors). |
+| `withCredentials` | `true`                     | Send cookies on cross-origin HTTP requests.                                                                                                                                                                                                                                                            |
+| `autoConnect`     | `true`                     | Set `false` to connect later with `client.connect()`.                                                                                                                                                                                                                                                  |
+| `requestTimeout`  | `10000`                    | How long in ms methods such as `sendMessage` wait, including while disconnected, before rejecting. `0` waits forever.                                                                                                                                                                                  |

@@ -3,27 +3,33 @@ title: Messaging
 description: Send, edit, delete, react to, and fetch messages.
 ---
 
-# Messaging
-
 All messaging methods are promise-based.
 
-## Core Methods
-
-- `sendMessage(payload)` → `Promise<Message>`
-- `editMessage(payload)` → `Promise<Message>`
-- `deleteMessage(messageId, roomId)` → `Promise<void>`
-- `sendReaction(messageId, roomId, emoji)` → `Promise<void>`
-- `markAsRead(messageId, roomId)`
-- `getHistory(roomId, limit?, before?)` → `Promise<Message[]>`
-
-Example:
+Create or join a [room](/docs/client/rooms) first, and use its `id`.
 
 ```ts
-await client.sendMessage({
-  roomId: "general",
-  content: "Hello world",
-  replyTo: "msg-456",
-});
+const message = await client.sendMessage({ roomId: room.id, content: "Hello world" });
+
+// Reply to a message
+await client.sendMessage({ roomId: room.id, content: "Hi!", replyTo: message.id });
 ```
 
-See [Persistence Guide](/docs/guides/persistence) for history requirements.
+## Methods
+
+- `sendMessage({ roomId, content, type?, replyTo?, attachments?, metadata? })` → `Promise<Message>`
+- `editMessage({ messageId, roomId, content })` → `Promise<Message>`. Your own messages only. Needs `message: { allowEdits: true }` on the server; otherwise it rejects with `FORBIDDEN`.
+- `deleteMessage(messageId, roomId)` → `Promise<void>`. Your own messages, or any message if you are a room admin. Needs `message: { allowDeletes: true }` on the server; otherwise it rejects with `FORBIDDEN`.
+- `sendReaction(messageId, roomId, emoji)` → `Promise<void>`
+- `markAsRead(messageId, roomId)`
+- `getHistory(roomId, limit = 50, before?)` → `Promise<Message[]>`. `before` is an ISO date string, not a message id. Returns `[]` if the server has no [persistence adapter](/docs/guides/persistence).
+
+When the server refuses a request, the promise rejects with a `ChatRequestError`. See [Errors](/docs/client/event-listeners#errors).
+
+## History
+
+```ts
+const latest = await client.getHistory(room.id, 50);
+
+// Older page: use the creation time of the oldest message you have.
+const older = await client.getHistory(room.id, 50, oldest.createdAt.toISOString());
+```

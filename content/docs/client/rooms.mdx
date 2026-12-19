@@ -3,15 +3,34 @@ title: Rooms
 description: Create, join, leave, and manage chat rooms.
 ---
 
-# Rooms
+```ts
+// `members` are the user ids your server's `authenticate` returns.
+const room = await client.createRoom({ type: "group", name: "General", members: ["bob"] });
+
+// The server generates room.id. Use it for everything in this room.
+await client.sendMessage({ roomId: room.id, content: "Hi!" });
+```
+
+- Users in `members` are in the room right away and do not call `joinRoom`. If they are online they get `onRoomUserJoined` with the new `roomId` (its `user` is the room's creator); later, they find the room with `listRooms()`.
+- Anyone else needs the id from your app, such as a link or your API, and then calls `client.joinRoom(roomId)`. Any signed-in user with the id can join unless the room is private (`UNAUTHORIZED`) or full (`ROOM_FULL`).
+- Rooms are kept in server memory and are lost on restart. See [Persistence](/docs/guides/persistence).
 
 ## Methods
 
-- `createRoom(payload: CreateRoomPayload)` → `Promise<Room>`
-- `joinRoom(roomId: string)` → `Promise<Room>`
-- `leaveRoom(roomId: string)` → `Promise<void>`
-- `deleteRoom(roomId: string)` → `Promise<void>`
-- `getRoomMembers(roomId: string)` → `Promise<Pick<User, 'id' | 'username' | 'displayName' | 'status'>[]>`
-- `listRooms()` → `Promise<Room[]>`
+- `createRoom(payload)` → `Promise<Room>`
+- `joinRoom(roomId)` → `Promise<Room>`
+- `leaveRoom(roomId)` → `Promise<void>`
+- `deleteRoom(roomId)` → `Promise<void>`. Room admins only; the creator is one.
+- `getRoomMembers(roomId)` → `Promise<Pick<User, 'id' | 'username' | 'displayName' | 'status'>[]>`
+- `listRooms()` → `Promise<Room[]>`. Only rooms you are a member of.
 
-All methods return promises and are fully typed. Use `import type { CreateRoomPayload } from '@ravex/client'`.
+## createRoom payload
+
+| Field        | Type                    | Description                                         |
+| ------------ | ----------------------- | --------------------------------------------------- |
+| `type`       | `"personal" \| "group"` | Required.                                           |
+| `name`       | `string`                | Defaults to `"Direct Message"` or `"Room <id>"`.    |
+| `members`    | `string[]`              | User ids. You are added automatically.              |
+| `isPrivate`  | `boolean`               | Only `members` can be in the room. Default `false`. |
+| `maxMembers` | `number`                | No limit by default.                                |
+| `metadata`   | `object`                | Your own data.                                      |

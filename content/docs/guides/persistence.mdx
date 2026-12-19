@@ -3,42 +3,64 @@ title: Persistence & Chat History
 description: Store messages in a database and retrieve history from the client.
 ---
 
-# Persistence & Chat History
+By default, ravex stores nothing: messages are delivered but not kept. Add a `PersistenceAdapter` to save **messages**.
 
-By default, ravex keeps all state in memory. For production use, you should implement a `PersistenceAdapter`.
+<Callout type="warn">
+  **Rooms and their members are not persisted.** They live in the memory of the server process and
+  are lost when it restarts. `createRoom` then returns a new id, and `getHistory` with an old id
+  fails with `ROOM_NOT_FOUND`, even though the messages are still in your database. To show old
+  messages after a restart, read them through your own API. Rooms are also not shared between
+  processes, so run a single Ravex server process.
+</Callout>
 
 ## Implementing a Persistence Adapter
 
 ```ts
-const myAdapter = {
+import { ChatEngine, type PersistenceAdapter } from "@ravex/server";
+
+// `db` stands for your own database code.
+const myAdapter: PersistenceAdapter = {
   async saveMessage(message) {
-    // insert into your database
+    await db.insertMessage(message);
   },
+  // Optional but recommended: finds any message for edit, delete and reaction checks.
+  // Return null only if the message doesn't exist. If you can't look messages up by id, leave this out.
+  async getMessage(messageId) {
+    return db.findMessage(messageId);
+  },
+  // Return the newest `limit` messages, created before `before` (a Date) when it is set.
+  // `limit` comes from the client, so cap it.
   async getMessages(roomId, limit = 50, before) {
-    // query messages with pagination
-    return [];
+    return db.findMessages({ roomId, before, limit: Math.min(limit, 100) });
   },
+  // Change only the fields present in `updates`: { content, editedAt } for an edit,
+  // { deliveryStatus } for a read receipt, { reactions } for a reaction.
   async updateMessage(messageId, updates) {
-    // handle edits
+    await db.updateMessage(messageId, updates);
   },
+  // Delete it, or set `deletedAt` and leave the message out of getMessages.
   async deleteMessage(messageId) {
-    // soft or hard delete
+    await db.deleteMessage(messageId);
   },
 };
 
-const engine = new ChatEngine(httpServer, {
-  authenticate,
-  persistence: myAdapter,
-});
+const engine = new ChatEngine(httpServer, { authenticate, persistence: myAdapter });
 ```
+
+A message is delivered to the room first and saved right after. If `saveMessage` rejects, the error is only logged and the sender still gets a success response, so retry or alert inside your adapter. Errors from `deleteMessage`, and from `updateMessage` for edits and reactions, do reject the client's request.
 
 ## Client-Side History
 
-Once persistence is enabled on the server, clients can fetch history:
+Once persistence is enabled on the server, members of a room can fetch its history:
 
 ```ts
-const messages = await client.getHistory("room-abc", 50);
+const messages = await client.getHistory(room.id, 50);
+
+// Older messages: pass the creation time of the oldest one you have, as an ISO string.
+const older = await client.getHistory(room.id, 50, oldest.createdAt.toISOString());
 ```
+
+The messages come in the order your adapter returns them.
 
 ## Recommended Databases
 

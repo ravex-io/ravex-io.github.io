@@ -3,14 +3,18 @@ title: Add to an Existing App
 description: Use npx @ravex/init to install Ravex, generate setup files and a demo, and connect Ravex to your HTTP server.
 ---
 
-# Add to an Existing App
+`@ravex/init` adds Ravex to a Node.js app you already have. Run it from the app directory, the one with your `package.json`. It needs Node.js 20 or newer. If your server file is CommonJS (it uses `require`, or TypeScript compiles it to `require`), it needs Node.js 20.19+ or 22.12+, because the files in `ravex/` are ES modules.
 
-`@ravex/init` adds Ravex to a Node.js app you already have. Run it from the app directory, the one with your `package.json`. It needs Node.js 20 or newer.
+<SetupPrompt />
+
+Or run it yourself:
 
 ```bash
 npx @ravex/init
 node ravex/demo.mjs
 ```
+
+In a pnpm project, use `pnpm dlx @ravex/init` if `npx` fails with `EBADDEVENGINES`.
 
 The first command:
 
@@ -22,7 +26,13 @@ The demo starts a temporary server on your machine and prints `Bob received: Hel
 
 If your backend and frontend are separate packages, run `npx @ravex/init --server-only` in the backend and `npx @ravex/init --client-only` in the frontend. The demo is only added when both SDKs are set up together.
 
-The initializer never overwrites a file under `ravex/` that you have changed, and keeps any Ravex versions your `package.json` already lists. Rerunning it is safe.
+The initializer never overwrites files under `ravex/`, and keeps any Ravex versions your `package.json` already lists. You can rerun it as long as only `authenticate.mjs` and `authenticate.d.mts` have changed. If another generated file differs, even only in formatting, it stops with `already exists and differs from the starter`. Delete that file and rerun to get a fresh copy. To avoid this, exclude `ravex/` from your formatter.
+
+<Callout type="warn">
+  **Already using Ravex 0.1?** Upgrade first with `npm install @ravex/server@latest
+  @ravex/client@latest`. The initializer keeps the version you have, and 0.1 ignores `authenticate`,
+  so anyone could connect as any user.
+</Callout>
 
 ## Connect Ravex to your server
 
@@ -36,7 +46,9 @@ The initializer looks for the file that starts your HTTP server. It reads the `d
 | NestJS                             | `app.getHttpServer()`, before `await app.listen(...)` |
 | `node:http`                        | the server from `createServer(...)`                   |
 
-By default it only prints the change. To make it for you, run:
+With Fastify, give `listen` an explicit host, such as `app.listen({ port: 3000, host: "127.0.0.1" })`. With the default `localhost`, Fastify opens a second server for the other loopback address, and Ravex isn't attached to that one. Use `"0.0.0.0"` only if other machines or containers must reach the server directly, because it listens on every network interface.
+
+By default the initializer only prints the change. To make it for you, run:
 
 ```bash
 npx @ravex/init --apply
@@ -57,6 +69,8 @@ attachRavex(server, { authenticate });
 
 It keeps your quotes, semicolons, indentation and module style (ESM `import` or CommonJS `require`).
 
+If you compile TypeScript to another folder, check that the `ravex/` imports still resolve from there. `src/index.ts` → `dist/index.js` works, because `../ravex/` is the same folder from both. `server.ts` → `dist/server.js` doesn't: add `cp -R ravex dist/` to your build script after `tsc`.
+
 If it can't find your server, point it at the file:
 
 ```bash
@@ -66,8 +80,9 @@ npx @ravex/init --apply --entry src/server.ts
 <Callout type="info">
   `--apply` only edits code it can change safely: one clearly identified server, in a JavaScript or
   TypeScript file inside your app (not JSX, build output or `node_modules`), and an edit that still
-  parses. Otherwise it explains why and stops before installing anything. You can then connect Ravex
-  by hand.
+  parses. Otherwise it prints the reason, exits with code 1 and changes nothing: no packages are
+  installed and no `ravex/` files are written. Run `npx @ravex/init` without `--apply` to install
+  the packages and create the files, then connect Ravex by hand.
 </Callout>
 
 ### Connect by hand
@@ -83,13 +98,35 @@ attachRavex(httpServer, { authenticate });
 
 ### Serverless platforms and Socket.IO apps
 
-Next.js, Bun, Deno, Cloudflare Workers and other serverless platforms have no long-lived Node server to attach to. On those, run Ravex as its own process on a separate port:
+Next.js, Bun, Deno, Cloudflare Workers and other serverless platforms have no long-lived Node server to attach to. On those, run Ravex as its own process on a separate port. Do the same if your app already uses Socket.IO, so the two don't share the `/socket.io/` path.
 
-```js
+Run `npx @ravex/init` without `--apply`, then create `ravex/start.mjs`:
+
+```js title="ravex/start.mjs"
+import { attachRavex } from "./server.mjs";
+import { authenticate } from "./authenticate.mjs";
+
 attachRavex(3001, { authenticate });
 ```
 
-Do the same if your app already uses Socket.IO, so the two don't share the `/socket.io/` path.
+Start it next to your app with `node ravex/start.mjs`, and use `http://localhost:3001` as the client `url`. This process doesn't load your framework's `.env` files. If your login check needs a secret, pass the file: `node --env-file=.env.local ravex/start.mjs`.
+
+In a TypeScript app, plain Node can't resolve imports such as `./auth` or `@/lib/auth`. Put the file in your app's own source and run it with [tsx](https://tsx.is) (`npm install tsx`):
+
+```ts title="chat-server.ts"
+import { authenticate } from "./lib/chat-auth"; // your function, see TypeScript apps below
+import { attachRavex } from "./ravex/server.mjs";
+
+attachRavex(3001, { authenticate });
+```
+
+```bash
+npx tsx --env-file=.env.local chat-server.ts
+```
+
+Helpers that call `cookies()` or `headers()` from `next/headers` throw in this process, because it runs outside Next.js. Read the token or cookie from `handshake` and call the function that verifies it directly. If that file imports `server-only`, install that package (`npm install server-only`), because `tsx` can't resolve it the way Next.js does, and add `--conditions=react-server` to the `tsx` command.
+
+In production, run the process on a host that keeps it running, with the same secrets as your app.
 
 ## Verify your users
 
@@ -103,19 +140,100 @@ export const authenticate = async (handshake) => {
 };
 ```
 
-Rerunning the initializer never overwrites this file. See the [Authentication guide](/docs/guides/authentication) for more.
+Rerunning the initializer never overwrites this file.
+
+If your app uses a session cookie instead of a token, read `handshake.headers.cookie` and check the origin too. See [Using cookies](/docs/guides/authentication#using-cookies).
+
+### TypeScript apps
+
+Write this function in your own source instead, because `ravex/authenticate.mjs` can't import your `.ts` files once the app is compiled:
+
+```ts title="src/authenticate.ts"
+import type { Authenticate } from "@ravex/server";
+import { findSession } from "./sessions.js"; // your own lookup
+
+export const authenticate: Authenticate = async (handshake) => {
+  const session = await findSession(handshake.auth.token);
+  return session ? { id: session.userId, username: session.username } : null;
+};
+```
+
+Then import it where you call `attachRavex` instead of the generated one. You can delete `ravex/authenticate.mjs` and `ravex/authenticate.d.mts`. If you rerun the initializer it creates them again, and you can ignore its reminder to edit them.
 
 ## Connect your frontend
 
 Pass the chat server URL and a function that returns the current user's login token. Ravex calls that function again when it reconnects.
 
-```js
-import { createRavexClient } from "./ravex/client.mjs";
+```js title="src/chat.js"
+import { createRavexClient } from "../ravex/client.mjs";
 
-const chat = createRavexClient({ url: chatServerUrl, getToken });
+// Call this after the user signs in. A login the server rejects isn't retried.
+export function connectChat() {
+  const chat = createRavexClient({
+    url: "http://localhost:3000", // where your chat server runs
+    getToken: () => localStorage.getItem("token") ?? "", // however your app stores its login token
+  });
+  chat.rawSocket.on("connect", () => console.log("Ravex connected"));
+  chat.rawSocket.on("connect_error", (error) => console.error(error.message));
+  return chat;
+}
 ```
 
-If the frontend runs on a different origin from the chat server, allow that origin in the server's CORS settings.
+Call `chat.disconnect()` when the user signs out. The login is only checked when a connection opens, so an open connection keeps acting as the previous user. In React or Next.js, an effect does both and never runs on the server:
+
+```jsx
+useEffect(() => {
+  if (!user) return;
+  const chat = connectChat();
+  return () => chat.disconnect();
+}, [user]);
+```
+
+`ravex/` is next to your `package.json`, so adjust the import path to match your file. `client.mjs` is safe to bundle for the browser and includes TypeScript types. Don't import `server.mjs` in frontend code.
+
+`url` is required here. If the same server serves your frontend, pass `location.origin`. Otherwise, read it from your build's public environment variable, for example `process.env.NEXT_PUBLIC_CHAT_URL` in Next.js or `import.meta.env.VITE_CHAT_URL` in Vite. Set it before you build, and use `https://` if your site uses HTTPS.
+
+A frontend on a different origin can connect without extra setup. If you switch the client to HTTP long-polling, allow that origin with the `socket.cors` option of `attachRavex`. See [CORS](/docs/server/configuration#cors).
+
+### Without a bundler
+
+A browser can't resolve the package names that `client.mjs` imports. Serve the files it needs and map the names. Ravex already serves the Socket.IO client. With Express:
+
+```js
+app.use("/vendor/ravex-client", express.static("node_modules/@ravex/client/dist"));
+app.get("/ravex/client.mjs", (req, res) => res.sendFile("client.mjs", { root: "ravex" }));
+```
+
+Add this to the page, before any module script:
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "@ravex/client": "/vendor/ravex-client/index.js",
+      "socket.io-client": "/socket.io/socket.io.esm.min.js"
+    }
+  }
+</script>
+```
+
+Then import the client with `import { createRavexClient } from "/ravex/client.mjs"`. Don't serve the whole `ravex/` folder. The relative paths above assume the server starts from your project folder.
+
+If Ravex runs on another origin, use its full URL for `socket.io-client`, such as `http://localhost:3001/socket.io/socket.io.esm.min.js`, and allow your page's origin with [`socket.cors`](/docs/server/configuration#cors). Browsers block module scripts from other origins without it.
+
+## Check that it works
+
+The demo uses its own server and users, so it doesn't test your app. Start your app, sign in, and look for `Ravex connected` in the browser console.
+
+`Authentication failed` means `authenticate` returned `null`, threw, or returned a user whose `id` isn't a non-empty string (convert numeric ids with `String(user.id)`). For other errors, see [When it doesn't connect](/docs/client/quick-start#when-it-doesnt-connect).
+
+## Run it from a script or coding agent
+
+Use `npx --yes @ravex/init --apply`. `--yes` skips npm's install prompt; the initializer itself asks no questions.
+
+- With `--apply`, exit code `0` means the code that attaches Ravex is in your server file. Follow any notes printed after it: a Fastify app that calls `listen` without a host needs one more change. Exit code `1` means it stopped, with the reason after `Ravex init:`.
+- Without `--apply`, it never edits your server file. Exit code `0` only means the packages and `ravex/` files are in place, not that Ravex is connected.
+- It doesn't check git. Commit or stash your changes first, so the edit is easy to review.
 
 ## Options
 

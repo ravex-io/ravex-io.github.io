@@ -12,7 +12,7 @@ import {
 
 import { useMDXComponents } from "@/components/mdx";
 import { baseOptions } from "@/lib/layout.shared";
-import { gitConfig } from "@/lib/shared";
+import { docsGitConfig } from "@/lib/shared";
 import { getPageMarkdownUrl, source } from "@/lib/source";
 
 import type { Route } from "./+types/docs";
@@ -43,18 +43,19 @@ const clientLoader = browserCollections.docs.createClientLoader({
   ) {
     return (
       <DocsPage toc={toc}>
-        <title>{frontmatter.title} | Ravex</title>
+        <title>{`${frontmatter.title} | Ravex`}</title>
         <meta name="description" content={frontmatter.description} />
         <meta property="og:title" content={`${frontmatter.title} | Ravex`} />
         <meta property="og:description" content={frontmatter.description} />
         <meta property="og:type" content="article" />
+        <link rel="alternate" type="text/markdown" href={markdownUrl} />
         <DocsTitle>{frontmatter.title}</DocsTitle>
         <DocsDescription>{frontmatter.description}</DocsDescription>
         <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
           <MarkdownCopyButton markdownUrl={markdownUrl} />
           <ViewOptionsPopover
             markdownUrl={markdownUrl}
-            githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${path}`}
+            githubUrl={`https://github.com/${docsGitConfig.user}/${docsGitConfig.repo}/blob/${docsGitConfig.branch}/content/docs/${path}`}
           />
         </div>
         <DocsBody>
